@@ -104,3 +104,14 @@ uv run pytest        # 16 pruebas: limpieza sobre datos sucios de juguete + lóg
 | 5. Pitch | `HALLAZGOS.md`, `deck/pitch.md`, `deck/qa.md`, `deck/img/*.png` | `make deck` |
 
 Los datos van en `data/dataset_start/` (gitignored). Los parámetros de juicio (umbral de alta volatilidad, confianza, topes) son constantes al inicio de `decision.py`.
+
+## Despliegue (GitHub Pages)
+
+Cada `git push` a `main` que toque `web/` o `dashboard/` publica el sitio con `.github/workflows/pages.yml`:
+
+| Ruta publicada | Qué es | Cómo se regenera |
+|---|---|---|
+| `/` | Presentación, simulador Monte Carlo y chat (`web/`) | `make web` |
+| `/dashboard/` | Decision dashboard, una pestaña por cliente | `make decision` |
+
+Una sola vez en GitHub: *Settings → Pages → Source: GitHub Actions*. La clave de DeepInfra no va en el repo: se pega en el navegador la primera vez que se usa el chat.
