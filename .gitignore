@@ -20,3 +20,6 @@ deck/*.pptx
 deck/*.html
 .claude/settings.local.json
 .DS_Store
+
+# derived from confidential data: regenerate with make web-data
+web/data.json

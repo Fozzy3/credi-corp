@@ -13,7 +13,13 @@ test:
 deck:
 	npx -y @marp-team/marp-cli deck/pitch.md -o deck/pitch.pdf --allow-local-files
 
+web-data:
+	uv run python -m hack.web data/dataset_start web/data.json
+
+web: web-data
+	uv run python web/server.py
+
 deck-html:
 	npx -y @marp-team/marp-cli deck/pitch.md -o deck/pitch.html --allow-local-files
 
-.PHONY: setup lab profile test deck deck-html
+.PHONY: setup lab profile test deck deck-html web web-data

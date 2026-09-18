@@ -70,6 +70,18 @@ model.lift(df["churn"], r.oof)               # "revisando el 20 % capturamos el 
 plots.setup(); plots.save(fig, "01_principal")
 ```
 
+## Landing + chatbot
+
+```bash
+export DEEPINFRA_API_KEY=...        # https://deepinfra.com/dash/api_keys
+make web                            # genera web/data.json y sirve http://localhost:8000
+```
+
+`web/index.html` muestra KPIs, precios base 100, riesgo/retorno, macro, eventos y perfiles.
+El botón "Pregúntale a los datos" habla con `web/server.py`, que agrega `data.json` como
+contexto y reenvía a DeepInfra (API compatible con OpenAI). La llave nunca llega al navegador.
+Cambiar de modelo: `DEEPINFRA_MODEL=<id de deepinfra.com/models> make web` (por defecto Llama 3.3 70B).
+
 ## Reusar en el próximo hackathon
 
 Copiar `eventos/` con la ficha nueva, ajustar `playbook/03-dominio-*.md` al negocio, y

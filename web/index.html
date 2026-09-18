@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Value Finders · Datos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f6f5f1;--surface:#fff;--ink:#16181d;--muted:#5d6370;--line:#e2e0d8;--accent:#0b4ea2;--pos:#1d7a4a;--neg:#b3261e;--warn:#9a6700}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111317;--surface:#1a1d23;--ink:#ecebe6;--muted:#9aa0ab;--line:#2b2f37;--accent:#6ea8ff;--pos:#4cc38a;--neg:#ff7a70;--warn:#e3b341}}
+:root[data-theme="dark"]{--bg:#111317;--surface:#1a1d23;--ink:#ecebe6;--muted:#9aa0ab;--line:#2b2f37;--accent:#6ea8ff;--pos:#4cc38a;--neg:#ff7a70;--warn:#e3b341}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:0 16px 96px}
+header{padding:56px 0 32px;border-bottom:1px solid var(--line)}
+.eyebrow{font:500 12px/1 "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.1;margin:12px 0;font-weight:600;max-width:20ch}
+h2{font-size:20px;margin:0 0 4px;font-weight:600}
+.lede{color:var(--muted);max-width:60ch;margin:0}
+section{padding:40px 0;border-bottom:1px solid var(--line)}
+.sub{color:var(--muted);margin:0 0 20px;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:28px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+.kpi b{display:block;font:500 28px/1.2 "IBM Plex Mono",monospace;margin:6px 0 2px}
+.kpi span{color:var(--muted);font-size:13px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+.chart{position:relative;height:340px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:500;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+td.n{text-align:right;font-family:"IBM Plex Mono",monospace}th.n{text-align:right}
+.pos{color:var(--pos)}.neg{color:var(--neg)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.ev{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.ev:last-child{border:0}
+.ev time{font:13px "IBM Plex Mono",monospace;color:var(--muted);min-width:92px}
+.tag{font:500 11px "IBM Plex Mono",monospace;padding:2px 6px;border-radius:4px;border:1px solid currentColor;margin-left:6px}
+.tag.High{color:var(--neg)}.tag.Medium{color:var(--warn)}
+.profile h3{margin:0 0 6px;font-size:16px}
+.profile dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:14px}
+.profile dt{color:var(--muted)}
+footer{padding:24px 0;color:var(--muted);font-size:13px}
+/* chat */
+#chat-toggle{position:fixed;right:16px;bottom:16px;background:var(--accent);color:#fff;border:0;border-radius:999px;padding:12px 18px;font:500 15px "IBM Plex Sans",sans-serif;cursor:pointer;box-shadow:0 4px 16px #0003}
+#chat{position:fixed;right:16px;bottom:72px;width:min(380px,calc(100vw - 32px));height:min(520px,calc(100vh - 100px));background:var(--surface);border:1px solid var(--line);border-radius:12px;display:none;flex-direction:column;box-shadow:0 8px 32px #0003}
+#chat.open{display:flex}
+#chat header{padding:12px 16px;border-bottom:1px solid var(--line);font-weight:600}
+#log{flex:1;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.msg{padding:8px 12px;border-radius:10px;max-width:88%;white-space:pre-wrap;font-size:14px}
+.msg.user{align-self:flex-end;background:var(--accent);color:#fff}
+.msg.assistant{align-self:flex-start;background:var(--bg);border:1px solid var(--line)}
+.msg.error{align-self:stretch;color:var(--neg);font-size:13px}
+#chat form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+#chat input{flex:1;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+#chat button[type=submit]{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:0 14px;font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="eyebrow">Value Finders · Credicorp Capital</div>
+    <h1>Ocho activos, un año de mercado, tres perfiles de cliente</h1>
+    <p class="lede" id="lede">Cargando datos…</p>
+    <div class="kpis" id="kpis"></div>
+  </header>
+
+  <section>
+    <h2>Precio relativo (base 100)</h2>
+    <p class="sub">Cierre semanal normalizado al primer día del periodo.</p>
+    <div class="card"><div class="chart"><canvas id="c-prices" aria-label="Precio relativo por activo"></canvas></div></div>
+  </section>
+
+  <section>
+    <h2>Riesgo y retorno por activo</h2>
+    <p class="sub">Retorno del periodo, volatilidad anualizada, peor caída desde máximo y fundamentales del último trimestre.</p>
+    <div class="card scroll"><table id="t-assets"></table></div>
+  </section>
+
+  <section>
+    <h2>Contexto macro</h2>
+    <p class="sub" id="regime"></p>
+    <div class="card"><div class="chart"><canvas id="c-macro" aria-label="USD/COP y tasa a 10 años de EE. UU."></canvas></div></div>
+  </section>
+
+  <section class="grid2">
+    <div>
+      <h2>Eventos</h2>
+      <p class="sub">Noticias que movieron activos o sectores.</p>
+      <div class="card" id="events"></div>
+    </div>
+    <div>
+      <h2>Perfiles de cliente</h2>
+      <p class="sub">Restricciones que cualquier portafolio debe cumplir.</p>
+      <div id="profiles" style="display:grid;gap:12px"></div>
+    </div>
+  </section>
+
+  <footer>Datos del reto, limpiados con <code>hack.web</code>. Cifras regenerables con <code>uv run python -m hack.web</code>.</footer>
+</main>
+
+<button id="chat-toggle" aria-expanded="false" aria-controls="chat">Pregúntale a los datos</button>
+<div id="chat" role="dialog" aria-label="Chat con los datos">
+  <header>Analista (DeepInfra)</header>
+  <div id="log" aria-live="polite"></div>
+  <form id="ask"><input id="q" autocomplete="off" placeholder="¿Qué activo cayó más?" aria-label="Pregunta"><button type="submit">Enviar</button></form>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const pct = v => `<span class="${v >= 0 ? "pos" : "neg"}">${v > 0 ? "+" : ""}${v.toFixed(1)}%</span>`;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const PALETTE = ["#0b4ea2","#d1603d","#1d7a4a","#8a5cc2","#b88a00","#2a9fb3","#c2417a","#6b7280"];
+
+fetch("data.json").then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(render)
+  .catch(() => $("#lede").textContent = "Sin data.json: corre `uv run python -m hack.web` y sirve con web/server.py.");
+
+function render(d) {
+  const A = d.activos, byRet = [...A].sort((a, b) => b.retorno_pct - a.retorno_pct);
+  const best = byRet[0], worst = byRet.at(-1), calm = [...A].sort((a, b) => a.vol_anual_pct - b.vol_anual_pct)[0];
+  const up = A.filter(a => a.retorno_pct > 0).length;
+  $("#lede").textContent = `Del ${d.periodo[0]} al ${d.periodo[1]}. Solo ${up} de ${A.length} activos terminan el periodo en positivo.`;
+  $("#kpis").innerHTML = [
+    ["Mejor retorno", pct(best.retorno_pct), best.name],
+    ["Peor retorno", pct(worst.retorno_pct), worst.name],
+    ["Menor volatilidad", `${calm.vol_anual_pct.toFixed(1)}%`, calm.name],
+    ["Días en estrés", (d.regimen_riesgo_dias.Stress || 0), `de ${Object.values(d.regimen_riesgo_dias).reduce((a, b) => a + b, 0)} días hábiles`],
+  ].map(([k, v, s]) => `<div class="kpi"><span>${k}</span><b>${v}</b><span>${esc(s)}</span></div>`).join("");
+
+  Chart.defaults.color = css("--muted"); Chart.defaults.borderColor = css("--line");
+  Chart.defaults.font.family = "IBM Plex Sans";
+  const S = d.serie_base100;
+  new Chart($("#c-prices"), { type: "line",
+    data: { labels: S.fechas, datasets: A.map((a, i) => ({ label: a.name, data: S[a.asset_id], borderColor: PALETTE[i], pointRadius: 0, borderWidth: 2, tension: .2 })) },
+    options: { maintainAspectRatio: false, interaction: { mode: "index", intersect: false }, plugins: { legend: { position: "bottom", labels: { boxWidth: 12 } } } } });
+
+  const F = Object.fromEntries(d.fundamentales.map(f => [f.issuer_id, f]));
+  $("#t-assets").innerHTML = `<thead><tr><th>Activo</th><th>Sector</th><th>País</th><th class="n">Cierre USD</th><th class="n">Retorno</th><th class="n">Vol. anual</th><th class="n">Máx. caída</th><th class="n">Margen EBITDA</th><th class="n">Deuda neta/EBITDA</th></tr></thead><tbody>` +
+    byRet.map(a => { const f = F[a.issuer_id] || {};
+      return `<tr><td>${esc(a.name)}</td><td>${esc(a.sector)}</td><td>${esc(a.country)}</td><td class="n">${a.ultimo_cierre.toFixed(2)}</td><td class="n">${pct(a.retorno_pct)}</td><td class="n">${a.vol_anual_pct.toFixed(1)}%</td><td class="n">${pct(a.max_drawdown_pct)}</td><td class="n">${f.margen_ebitda_pct?.toFixed(1) ?? "–"}%</td><td class="n">${f.deuda_neta_ebitda?.toFixed(2) ?? "–"}x</td></tr>`; }).join("") + "</tbody>";
+
+  const R = d.regimen_riesgo_dias;
+  $("#regime").textContent = `Régimen de riesgo: ${Object.entries(R).map(([k, v]) => `${k} ${v} días`).join(" · ")}.`;
+  const M = d.macro_semanal;
+  new Chart($("#c-macro"), { type: "line",
+    data: { labels: M.fechas, datasets: [
+      { label: "USD/COP", data: M.usd_cop, borderColor: PALETTE[0], yAxisID: "y", pointRadius: 0, borderWidth: 2 },
+      { label: "Tasa 10 años EE. UU. (%)", data: M.us_10y, borderColor: PALETTE[1], yAxisID: "y1", pointRadius: 0, borderWidth: 2 }] },
+    options: { maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
+      scales: { y: { position: "left" }, y1: { position: "right", grid: { drawOnChartArea: false } } },
+      plugins: { legend: { position: "bottom", labels: { boxWidth: 12 } } } } });
+
+  const names = Object.fromEntries(A.map(a => [a.asset_id, a.name]));
+  $("#events").innerHTML = d.eventos.map(e => `<div class="ev"><time>${esc(e.event_date)}</time><div><b>${esc(names[e.scope] || e.scope)}</b><span class="tag ${esc(e.severity)}">${esc(e.severity)}</span><br>${esc(e.headline)}</div></div>`).join("");
+  $("#profiles").innerHTML = d.perfiles_cliente.map(p => `<div class="card profile"><h3>${esc(p.profile_name)}</h3><dl>
+    <dt>Moneda</dt><dd>${esc(p.base_currency)}</dd><dt>Horizonte</dt><dd>${esc(p.horizon_months)} meses</dd>
+    <dt>Riesgo</dt><dd>${esc(p.risk_tolerance)} · caída máx. ${esc(p.max_drawdown_tolerance_pct)}%</dd>
+    <dt>Prioridad</dt><dd>${esc(p.priority)}</dd><dt>Restricción</dt><dd>${esc(p.constraint)}</dd></dl></div>`).join("");
+}
+
+// chat: history lives in the page; the server adds the system prompt and the API key
+const history = [];
+const add = (role, text) => { const el = document.createElement("div"); el.className = `msg ${role}`; el.textContent = text; $("#log").append(el); $("#log").scrollTop = 1e9; return el; };
+$("#chat-toggle").onclick = () => { const open = $("#chat").classList.toggle("open"); $("#chat-toggle").setAttribute("aria-expanded", open); if (open) $("#q").focus(); };
+$("#ask").onsubmit = async e => {
+  e.preventDefault();
+  const q = $("#q").value.trim(); if (!q) return;
+  $("#q").value = ""; add("user", q); history.push({ role: "user", content: q });
+  const wait = add("assistant", "…");
+  try {
+    const r = await fetch("api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: history }) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || r.status);
+    wait.textContent = j.reply; history.push({ role: "assistant", content: j.reply });
+  } catch (err) { wait.remove(); add("error", `Error: ${err.message}`); history.pop(); }
+};
+</script>
+</body>
+</html>
