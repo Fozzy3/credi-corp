@@ -184,6 +184,10 @@ td.n{font-size:13px}
 #p-pres > section:first-child .qnav a{background:transparent;color:#fff;border-color:rgba(255,255,255,.2)}
 #p-pres > section:first-child .qnav a:hover{border-color:var(--coral)}
 /* tech-stack strip */
+details.sql{margin-top:10px}
+details.sql summary{cursor:pointer;font:500 12px var(--mono);color:var(--muted)}
+details.sql pre{margin:8px 0 0;padding:16px 18px;border-radius:14px;background:var(--navy);color:#e9ebef;font:12.5px/1.6 var(--mono);overflow-x:auto}
+code{font-family:var(--mono);font-size:.9em}
 .marquee{overflow:hidden;margin-top:32px;padding-top:20px;border-top:1px solid rgba(255,255,255,.12);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
 .marquee .track{display:flex;gap:36px;width:max-content;animation:mq 45s linear infinite}
 .marquee span{font:500 13px var(--mono);color:#8b93a3;white-space:nowrap}
@@ -246,6 +250,21 @@ td.n{font-size:13px}
         <span><b>Completitud</b> caja, moneda y cierres nulos</span><span><b>Consistencia</b> dos fuentes de precios que no concilian</span><span><b>Oportunidad</b> corte 2026-08-14</span>
       </div>
       <p class="fine">Calidad medida con las 6 dimensiones de DAMA-DMBOK. Cada corrección es una regla SQL con su conteo y su prueba automática.</p>
+
+      <h3 style="margin-top:32px">Perfiles de cliente, a partir de los datos</h3>
+      <p class="sub">Salen de la capa Gold (<code>value_funders_gold.dim_client</code>), no de supuestos: cada recomendación se calcula contra estos límites.</p>
+      <div class="card scroll"><table id="t-dimclient"></table></div>
+      <details class="sql"><summary>Ver consulta</summary>
+<pre><code>SELECT client_id, profile_name, base_currency, horizon_months,
+       risk_tolerance, max_drawdown_tolerance_pct, liquidity_need,
+       priority, constraint
+FROM workspace.value_funders_gold.dim_client
+ORDER BY client_id;</code></pre></details>
+
+      <h3 style="margin-top:32px">Validación cruzada con la capa Gold (Databricks)</h3>
+      <p class="sub">Contamos lo mismo por dos caminos: el motor local (DuckDB) y las tablas Gold del equipo. Donde no coinciden, sabemos por qué.</p>
+      <div class="card scroll"><table id="t-cov"></table></div>
+      <div class="callout" id="gold-bug"></div>
     </section>
 
     <section id="q1">
@@ -253,6 +272,10 @@ td.n{font-size:13px}
       <h2>¿Qué pasa en el mercado?</h2>
       <p class="sub" id="problem"></p>
       <div class="callout" id="problem-call"></div>
+      <h3 style="margin-top:24px">Foto del mercado al cierre (<span id="mkt-date"></span>)</h3>
+      <p class="sub">Retorno a 20 y 60 ruedas, volatilidad anualizada de 20 ruedas y distancia al máximo. Validado cifra por cifra contra la consulta del equipo en Databricks.</p>
+      <div class="card scroll"><table id="t-mkt"></table></div>
+      <p class="fine" id="mkt-note"></p>
     </section>
 
     <section id="q2">
@@ -267,6 +290,16 @@ td.n{font-size:13px}
           <table id="t-events"></table></div>
       </div>
       <div class="callout" id="dq-call"></div>
+      <div class="card" style="margin-top:12px"><h3>Prueba de robustez: ¿depende de cómo puntuamos los eventos?</h3>
+        <p class="sub">Recalculamos todo con la escala de severidad de la capa Gold (alta 3, media 2, baja 1) y con una ventana de 90 días.</p>
+        <table>
+          <thead><tr><th>Variante</th><th class="n">Crecimiento</th><th class="n">Patrimonio</th><th class="n">Diversificación</th><th>Canasta</th></tr></thead>
+          <tbody>
+            <tr><td>Nuestro motor (todos los eventos)</td><td class="n">50 %</td><td class="n">15 %</td><td class="n">25 %</td><td>—</td></tr>
+            <tr><td>Escala Gold 3/2/1</td><td class="n">50 %</td><td class="n">15 %</td><td class="n">25 %</td><td class="yes">Igual</td></tr>
+            <tr><td>Escala Gold + ventana 90 días</td><td class="n">50 %</td><td class="n">15 %</td><td class="n">25 %</td><td class="mid">Patrimonio: sale Cordillera, Aurora 20 → 30 %</td></tr>
+          </tbody></table>
+        <p class="fine">Conclusión: cuánto invertir no cambia con ninguna variante. No usamos la ventana de 90 días porque deja fuera la caída de Pacifica Digital (feb-2026), que aún no se recupera.</p></div>
     </section>
 
     <section id="q3">
@@ -495,6 +528,10 @@ function renderPresentation() {
   const names = Object.fromEntries(D.activos.map(a => [a.asset_id, a.name]));
   const clientSeg = (el, draw) => { segButtons(el, draw, FOCUS); draw(FOCUS); };
 
+  // client profiles straight from the Gold dim_client table
+  $("#t-dimclient").innerHTML = `<thead><tr><th>Cliente</th><th>Moneda</th><th class="n">Horizonte</th><th>Tolerancia al riesgo</th><th class="n">Caída máx.</th><th>Liquidez</th><th>Prioridad</th><th>Restricción</th></tr></thead><tbody>`
+    + D.perfiles_cliente.map(q => `<tr><td><b>${esc(q.profile_name)}</b><br><span class="sub">${esc(q.client_id)}</span></td><td>${esc(q.base_currency)}</td><td class="n">${esc(q.horizon_months)} meses</td><td>${esc(q.risk_tolerance)}</td><td class="n">${esc(q.max_drawdown_tolerance_pct)} %</td><td>${esc(q.liquidity_need)}</td><td>${esc(q.priority)}</td><td>${esc(q.constraint)}</td></tr>`).join("") + "</tbody>";
+
   // answer first: one card per client
   $("#rec-cards").innerHTML = ids.map(id => {
     const x = SIM.clientes[id], q = profile(id), k = x.comparacion;
@@ -507,6 +544,23 @@ function renderPresentation() {
   const mildest = Math.max(...D.activos.map(a => a.max_drawdown_pct)), R = D.regimen_riesgo_dias;
   $("#problem").textContent = `En los últimos 12 meses ninguno de los ${D.activos.length} activos cayó menos de ${f1(-mildest)} % desde su pico, y solo ${D.activos.filter(a => a.retorno_pct > 0).length} terminan en positivo. Hubo ${R.Stress || 0} días de estrés y ${D.eventos.length} eventos que movieron activos o sectores.`;
   $("#problem-call").innerHTML = `Un portafolio en partes iguales cayó <b>${f1(-cmp.todo_invertido.caida_12m * 100)} %</b> en ${p.base_currency}. ${esc(p.profile_name)} tolera <b>${tol} %</b>. El reto no es elegir ganadores: es decidir <b>cuánto</b> invertir.`;
+
+  // market snapshot (same definitions as the Databricks query) + cross-check with the Gold layer
+  const ref = Object.fromEntries(D.activos.map(a => [a.asset_id, a]));
+  $("#mkt-date").textContent = D.periodo[1];
+  $("#t-mkt").innerHTML = `<thead><tr><th>Activo</th><th>Sector · país</th><th class="n">20 ruedas</th><th class="n">60 ruedas</th><th class="n">Vol. 20d</th><th class="n">Bajo su máximo</th></tr></thead><tbody>`
+    + SIM.mercado.map(m => `<tr><td>${esc(ref[m.asset_id].name)}</td><td>${esc(ref[m.asset_id].sector)} · ${esc(ref[m.asset_id].country)}</td><td class="n">${pct(m.ret_20d)}</td><td class="n">${pct(m.ret_60d)}</td><td class="n">${f1(m.vol_20d)} %</td><td class="n">${pct(m.caida_actual)}</td></tr>`).join("") + "</tbody>";
+  const up60 = SIM.mercado.filter(m => m.ret_60d > 0), worst60 = SIM.mercado.at(-1), deepest = [...SIM.mercado].sort((a, b) => a.caida_actual - b.caida_actual)[0];
+  $("#mkt-note").textContent = `Solo ${up60.length} de ${SIM.mercado.length} activos sube en 60 ruedas (${up60.map(m => ref[m.asset_id].name).join(", ")}). El peor: ${ref[worst60.asset_id].name} (${f1(worst60.ret_60d)} %). ${ref[deepest.asset_id].name} sigue ${f1(-deepest.caida_actual)} % bajo su máximo.`;
+  const GOLD = { Mercado: 2161, Macro: 271, Fundamentales: 63, Eventos: 5 };   // counts from the team's Databricks gold layer (query "Validar cobertura temporal")
+  const why = { Mercado: "El Gold descarta 7 filas con id mal escrito (VF-A1, VF_A6, VFA03) o fecha mm/dd; nosotros las corregimos: 8 activos × 271 días completos.",
+                Fundamentales: "El Gold descarta 'Q4-2024' de ISS_02; nosotros lo ubicamos en el único trimestre faltante: 8 emisores × 8 trimestres." };
+  $("#t-cov").innerHTML = `<thead><tr><th>Fuente</th><th class="n">Gold</th><th class="n">Motor</th><th>Resultado</th></tr></thead><tbody>`
+    + Object.entries(GOLD).map(([k, g]) => { const m = SIM.cobertura[k];
+      return `<tr><td>${k}</td><td class="n">${g.toLocaleString("es-CO")}</td><td class="n">${m.toLocaleString("es-CO")}</td><td>${m === g ? '<span class="yes">✓ Coincide</span>' : `<span class="mid">+${m - g}</span> ${esc(why[k] || "")}`}</td></tr>`; }).join("")
+    + `<tr><td>Clientes</td><td class="n">3</td><td class="n">${D.perfiles_cliente.length}</td><td><span class="yes">✓ Coincide</span> (mismos límites y restricciones)</td></tr></tbody>`;
+  $("#gold-bug").innerHTML = `<b>Hallazgo al validar:</b> la consulta “¿Qué está ocurriendo en el mercado?” devuelve 11 activos, pero existen 8. Los 3 ids mal escritos quedan como activos fantasma con un solo precio. `
+    + `Corrección en Silver: <code>CONCAT('VF_A', LPAD(REGEXP_EXTRACT(asset_id, '(\\\\d+)$', 1), 2, '0'))</code> y cruzar contra <code>dim_asset</code>. Las cifras de los 8 activos reales coinciden con nuestro motor.`;
 
   // 2 · signals
   $("#t-signals").innerHTML = `<thead><tr><th>Señal → lo que intenta anticipar</th><th class="n">Correlación</th><th>¿Sirve?</th></tr></thead><tbody>`

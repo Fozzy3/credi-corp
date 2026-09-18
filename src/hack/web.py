@@ -73,7 +73,22 @@ def simulation(src: Path) -> dict:
         }
         clients[cid]["portafolios"] = {"evaluados": x["n_grid"], "cumplen_mandato": x["n_ok"]}
     con = out["con"]
+    market = []  # same definitions as the team's Databricks query: lags in trading days, 20d vol annualised
+    for aid, g in con.sql("select asset_id, close from prices order by asset_id, date").df().groupby("asset_id"):
+        c = g.close.reset_index(drop=True)
+        market.append({
+            "asset_id": aid,
+            "ret_20d": round(100 * (c.iloc[-1] / c.iloc[-21] - 1), 2),
+            "ret_60d": round(100 * (c.iloc[-1] / c.iloc[-61] - 1), 2),
+            "vol_20d": round(float(c.pct_change().tail(20).std() * np.sqrt(252) * 100), 2),
+            "caida_actual": round(100 * (c.iloc[-1] / c.max() - 1), 2),
+        })
+    coverage = con.sql("""
+        select 'Mercado' fuente, count(*) n from prices union all select 'Macro', count(*) from macro
+        union all select 'Fundamentales', count(*) from fundamentals union all select 'Eventos', count(*) from events""").df()
     return {
+        "mercado": sorted(market, key=lambda m: -m["ret_60d"]),
+        "cobertura": dict(zip(coverage.fuente, coverage.n.astype(int))),
         "trayectorias": 2000, "bloque": 10, "max_prob": dec.MAX_BREACH, "clientes": clients,
         "senales": out["check"].round(3).to_dict("records"),
         "calidad_datos": con.sql("select * from dq").df().to_dict("records"),
