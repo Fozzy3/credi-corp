@@ -3,181 +3,768 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Value Finders · Datos</title>
+<title>Value Finders · Propuesta</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <style>
-:root{--bg:#f6f5f1;--surface:#fff;--ink:#16181d;--muted:#5d6370;--line:#e2e0d8;--accent:#0b4ea2;--pos:#1d7a4a;--neg:#b3261e;--warn:#9a6700}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111317;--surface:#1a1d23;--ink:#ecebe6;--muted:#9aa0ab;--line:#2b2f37;--accent:#6ea8ff;--pos:#4cc38a;--neg:#ff7a70;--warn:#e3b341}}
-:root[data-theme="dark"]{--bg:#111317;--surface:#1a1d23;--ink:#ecebe6;--muted:#9aa0ab;--line:#2b2f37;--accent:#6ea8ff;--pos:#4cc38a;--neg:#ff7a70;--warn:#e3b341}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif}
-main{max-width:1080px;margin:0 auto;padding:0 16px 96px}
-header{padding:56px 0 32px;border-bottom:1px solid var(--line)}
-.eyebrow{font:500 12px/1 "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
-h1{font-size:clamp(28px,5vw,44px);line-height:1.1;margin:12px 0;font-weight:600;max-width:20ch}
-h2{font-size:20px;margin:0 0 4px;font-weight:600}
-.lede{color:var(--muted);max-width:60ch;margin:0}
-section{padding:40px 0;border-bottom:1px solid var(--line)}
-.sub{color:var(--muted);margin:0 0 20px;font-size:14px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:28px}
-.kpi{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
-.kpi b{display:block;font:500 28px/1.2 "IBM Plex Mono",monospace;margin:6px 0 2px}
-.kpi span{color:var(--muted);font-size:13px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
-.chart{position:relative;height:340px}
+/* Credicorp Capital palette (credicorpcapital.com style.css): coral, navy, gray, light blue; Inter */
+:root{--bg:#f2f2f2;--surface:#fff;--ink:#1c2131;--muted:#54565a;--line:#e4e4e4;--accent:#d74028;--coral:#ea6852;--navy:#1c2131;--blue:#639bcb;--pos:#1d7a4a;--neg:#c0392b;--warn:#887b2e;--faint:#b9bdc4}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141824;--surface:#1c2131;--ink:#f2f2f2;--muted:#a9adb5;--line:#2e364a;--accent:#d74028;--coral:#ea6852;--navy:#10131d;--blue:#79a3dc;--pos:#4cc38a;--neg:#ff7a70;--warn:#d6c56a;--faint:#4a5268}}
+:root[data-theme="dark"]{--bg:#141824;--surface:#1c2131;--ink:#f2f2f2;--muted:#a9adb5;--line:#2e364a;--accent:#d74028;--coral:#ea6852;--navy:#10131d;--blue:#79a3dc;--pos:#4cc38a;--neg:#ff7a70;--warn:#d6c56a;--faint:#4a5268}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--coral) transparent}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:linear-gradient(var(--coral),var(--accent));border-radius:10px;border:2px solid var(--bg)}::-webkit-scrollbar-thumb:hover{background:var(--accent)}
+.medal{display:flex;align-items:stretch;gap:0;margin:16px 0 12px;flex-wrap:wrap}
+.medal .m{flex:1 1 150px;padding:16px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);border-top:4px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.medal .m b{font-size:16px}.medal .m span{font-size:12.5px;color:var(--muted)}
+.medal .bronze{border-top-color:#b0703c}.medal .silver{border-top-color:#aeb6c2}.medal .gold{border-top-color:#d9a520}.medal .use{border-top-color:var(--accent)}
+.medal i{flex:0 0 28px;align-self:center;height:2px;background:var(--line);position:relative}
+.medal i:after{content:"";position:absolute;right:0;top:-4px;border:5px solid transparent;border-left-color:var(--line)}
+.dama{display:flex;flex-wrap:wrap;gap:8px}.dama span{font-size:12.5px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 12px}.dama b{color:var(--ink);margin-right:4px}
+@media(max-width:800px){.medal i{display:none}.medal{gap:8px}}
+.rec-badge{font:600 11px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--accent);padding:6px 10px;border-radius:999px;align-self:center;white-space:nowrap;flex:none}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Inter,system-ui,sans-serif;display:flex;flex-direction:column}
+[hidden]{display:none!important}
+/* top bar + tabs */
+.top{display:flex;align-items:stretch;gap:24px;padding:0 20px;background:var(--navy);color:#fff;border-bottom:3px solid var(--coral)}
+.brand{display:flex;align-items:center;font-weight:700;padding:14px 0;white-space:nowrap}
+.tabs{display:flex;gap:4px}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-3px;padding:0 14px;color:#c1cccc;font:500 14px Inter,sans-serif;cursor:pointer}
+.tabs button[aria-selected=true]{color:#fff;border-bottom-color:#fff}
+.tabs button:hover{color:#fff}
+.tabs .only-mobile{display:none}
+/* split: content left, chat right */
+.app{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,400px)}
+.main{overflow-y:auto}
+.panel{padding:32px 32px 64px;max-width:1040px;border:0}
+.chat{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--line);background:var(--surface)}
+h1{font-size:clamp(26px,3.6vw,40px);line-height:1.12;margin:8px 0 12px;font-weight:800;letter-spacing:-.01em;max-width:22ch}
+h2{font-size:20px;margin:0 0 4px;font-weight:700}
+h2::before{content:"";display:inline-block;width:4px;height:.85em;background:var(--coral);margin-right:10px;vertical-align:-1px}
+h3{font-size:16px;margin:0 0 4px}
+p{margin:0 0 10px}
+.lede{font-size:17px;color:var(--muted);max-width:62ch}
+.sub{color:var(--muted);font-size:14px;max-width:70ch}
+.eyebrow{font:600 12px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+section{padding:36px 0;border-top:1px solid var(--line)}
+section:first-child{border:0;padding-top:0}
+.num{font-variant-numeric:tabular-nums}
+.pos{color:var(--pos)}.neg{color:var(--neg)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:16px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.big{display:block;font:800 clamp(30px,4vw,44px)/1.05 Inter,sans-serif;color:var(--accent);margin:4px 0 6px;font-variant-numeric:tabular-nums}
+.big small{font-size:.5em;color:var(--muted);font-weight:600}
+.stat .label{font-size:13px;color:var(--muted)}
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:18px 0}
+.steps .card{border-top:3px solid var(--blue)}
+.steps .card::before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;font-weight:700;font-size:13px;margin-bottom:8px}
+.chart{position:relative;height:300px}
+.chart.tall{height:340px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden;margin:4px 0 12px}
+.seg button{background:var(--surface);color:var(--ink);border:0;padding:8px 14px;font:500 14px Inter,sans-serif;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.callout{border-left:4px solid var(--coral);background:var(--surface);padding:12px 16px;margin:12px 0;border-radius:0 4px 4px 0}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
-th{font-weight:500;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
-td.n{text-align:right;font-family:"IBM Plex Mono",monospace}th.n{text-align:right}
-.pos{color:var(--pos)}.neg{color:var(--neg)}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
-.ev{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font-weight:600;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cmp th[scope=row]{font-weight:500}
+.cmp .ours{background:color-mix(in srgb,var(--coral) 9%,transparent)}
+.cmp thead .ours{color:var(--accent)}
+.yes{color:var(--pos);font-weight:600}.no{color:var(--neg)}.mid{color:var(--warn)}
+.fine{font-size:12px;color:var(--muted);margin-top:10px}
+.qnav{display:flex;flex-wrap:wrap;gap:6px;margin-top:20px}
+.qnav a{font-size:13px;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:var(--surface)}
+.qnav a:hover{border-color:var(--accent)}
+.stat.focus{border-top:3px solid var(--coral)}
+.crit{margin:0;padding-left:18px;font-size:14px;color:var(--muted)}
+.crit li{margin-bottom:8px}
+#p-pres section{scroll-margin-top:12px}
+/* simulator */
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:12px 0 20px}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+output{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.meter{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;background:var(--pos);transition:width .2s}
+.meter.bad i{background:var(--neg)}
+/* data tab */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:20px}
+.kpi{border-top:3px solid var(--blue)}
+.kpi b{display:block;font:600 24px/1.2 Inter,sans-serif;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.kpi > span{color:var(--muted);font-size:13px}
+.ev{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
 .ev:last-child{border:0}
-.ev time{font:13px "IBM Plex Mono",monospace;color:var(--muted);min-width:92px}
-.tag{font:500 11px "IBM Plex Mono",monospace;padding:2px 6px;border-radius:4px;border:1px solid currentColor;margin-left:6px}
+.ev time{font-size:12px;color:var(--muted);min-width:88px;font-variant-numeric:tabular-nums}
+.tag{font:500 11px Inter,sans-serif;padding:1px 6px;border-radius:4px;border:1px solid currentColor;margin-left:6px}
 .tag.High{color:var(--neg)}.tag.Medium{color:var(--warn)}
-.profile h3{margin:0 0 6px;font-size:16px}
-.profile dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:14px}
-.profile dt{color:var(--muted)}
-footer{padding:24px 0;color:var(--muted);font-size:13px}
+.profile dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:13px}
+.profile dt{color:var(--muted)}.profile dd{margin:0}
 /* chat */
-#chat-toggle{position:fixed;right:16px;bottom:16px;background:var(--accent);color:#fff;border:0;border-radius:999px;padding:12px 18px;font:500 15px "IBM Plex Sans",sans-serif;cursor:pointer;box-shadow:0 4px 16px #0003}
-#chat{position:fixed;right:16px;bottom:72px;width:min(380px,calc(100vw - 32px));height:min(520px,calc(100vh - 100px));background:var(--surface);border:1px solid var(--line);border-radius:12px;display:none;flex-direction:column;box-shadow:0 8px 32px #0003}
-#chat.open{display:flex}
-#chat header{padding:12px 16px;border-bottom:1px solid var(--line);font-weight:600}
-#log{flex:1;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
-.msg{padding:8px 12px;border-radius:10px;max-width:88%;white-space:pre-wrap;font-size:14px}
-.msg.user{align-self:flex-end;background:var(--accent);color:#fff}
+.chat-head{padding:14px 16px;border-bottom:1px solid var(--line)}
+.chat-head h2{font-size:17px}
+.chat-head p{margin:2px 0 0;color:var(--muted);font-size:13px}
+#log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:8px}
+.msg{padding:8px 12px;border-radius:4px;max-width:90%;white-space:pre-wrap;font-size:14px}
+.msg.user{align-self:flex-end;background:var(--navy);color:#fff}
 .msg.assistant{align-self:flex-start;background:var(--bg);border:1px solid var(--line)}
 .msg.error{align-self:stretch;color:var(--neg);font-size:13px}
-#chat form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
-#chat input{flex:1;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
-#chat button[type=submit]{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:0 14px;font:inherit;cursor:pointer}
-button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font:13px Inter,sans-serif;cursor:pointer;text-align:left}
+.chips button:hover{border-color:var(--accent)}
+#ask{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+#q{flex:1;padding:10px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);font:inherit}
+#ask button{background:var(--accent);color:#fff;border:0;border-radius:4px;padding:0 14px;font:inherit;cursor:pointer}
+#ask button:disabled{opacity:.5}
+.link{background:none;border:0;padding:0;color:var(--accent);font:inherit;text-decoration:underline;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* phone: chat becomes a fourth tab */
+@media (max-width:860px){
+  .top{gap:8px;padding:0 12px;flex-wrap:wrap}
+  .brand{padding:10px 0 0;width:100%}
+  .tabs{overflow-x:auto;width:100%}
+  .tabs button{padding:10px 12px}
+  .tabs .only-mobile{display:block}
+  .app{grid-template-columns:1fr}
+  .panel{padding:20px 16px 48px}
+  .chat{border:0}
+  .app[data-view=chat] .main,.app:not([data-view=chat]) .chat{display:none}
+}
+</style>
+<style>
+/* ===== Editorial layer: display type for headlines, mono for data, big radii, dark hero. Credicorp colors stay. ===== */
+:root{--display:"Bricolage Grotesque",Inter,system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;--r:20px;--ease:cubic-bezier(.16,1,.3,1);
+  --bg:#eeede9;--surface:#faf9f5;--line:#dedcd6}
+.brand{font:700 18px var(--display);letter-spacing:-.01em}
+.tabs{align-items:center}
+.tabs button{border:0;margin:0;border-radius:999px;padding:8px 16px;transition:background .2s,color .2s}
+.tabs button[aria-selected=true]{background:#fff;color:var(--navy)}
+.top{border-bottom:0;box-shadow:inset 0 -3px 0 var(--coral)}
+.panel{padding:40px 48px 96px;max-width:1120px}
+section{padding:72px 0}
+h1{font:700 clamp(40px,5.4vw,76px)/.98 var(--display);letter-spacing:-.035em;max-width:15ch;margin:14px 0 18px}
+h2{font:600 clamp(26px,2.8vw,38px)/1.06 var(--display);letter-spacing:-.02em;margin:10px 0 14px;max-width:26ch}
+h2::before{display:none}
+h3{font:600 18px/1.25 var(--display);letter-spacing:-.01em;margin-bottom:6px}
+.lede{font-size:18px;line-height:1.55}
+.eyebrow{display:flex;align-items:center;gap:10px;font:500 12px/1 var(--mono);letter-spacing:.06em}
+.eyebrow::before{content:"";width:28px;height:1px;background:currentColor}
+.big{font:500 clamp(34px,4vw,54px)/1 var(--mono);letter-spacing:-.05em}
+.big small{display:block;margin-top:8px;font-size:.4em;letter-spacing:0}
+#p-pres > section:first-child + section{border-top:0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--callout:#2a2431}}
+:root[data-theme="dark"]{--callout:#2a2431}
+td.n,output,.kpi b,.stat .label,thead th,.fine,.qnav a,.tag,.ev time,.meter+p{font-family:var(--mono)}
+thead th{font-size:11px;font-weight:500}
+td.n{font-size:13px}
+.card{border-radius:var(--r);padding:24px;border:1px solid var(--line);background:var(--surface)}
+.steps .card{border-top:1px solid var(--line)}
+.steps .card::before{background:var(--coral);font-family:var(--mono);font-weight:500}
+.kpi,.stat.focus{border-top:1px solid var(--line)}
+.callout{border:0;border-radius:var(--r);background:var(--callout,var(--navy));color:#e9ebef;padding:22px 26px;margin:18px 0}
+.callout b{color:#fff}
+.seg{border-radius:999px;padding:4px;gap:4px;background:var(--surface)}
+.seg button{border-radius:999px;border:0!important;padding:8px 16px}
+.chart{height:320px}.chart.tall{height:380px}
+/* hero: dark ink panel with a coral glow, answer cards inside */
+#p-pres > section:first-child{background:radial-gradient(900px 420px at 95% -20%,rgba(234,104,82,.38),transparent 60%),var(--navy);color:#fff;border-radius:28px;padding:56px 48px 40px;overflow:hidden}
+#p-pres > section:first-child .eyebrow{color:var(--coral)}
+#p-pres > section:first-child .lede{color:#c1cccc}
+#p-pres > section:first-child .card{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12);color:#fff}
+#p-pres > section:first-child .card .sub,#p-pres > section:first-child .stat .label{color:#c1cccc}
+#p-pres > section:first-child .card b{color:#fff}
+#p-pres > section:first-child .big{color:var(--coral)}
+#p-pres > section:first-child .stat.focus{border-color:var(--coral);box-shadow:inset 0 3px 0 var(--coral)}
+.qnav a{border-radius:999px}
+#p-pres > section:first-child .qnav a{background:transparent;color:#fff;border-color:rgba(255,255,255,.2)}
+#p-pres > section:first-child .qnav a:hover{border-color:var(--coral)}
+/* tech-stack strip */
+.marquee{overflow:hidden;margin-top:32px;padding-top:20px;border-top:1px solid rgba(255,255,255,.12);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.marquee .track{display:flex;gap:36px;width:max-content;animation:mq 45s linear infinite}
+.marquee span{font:500 13px var(--mono);color:#8b93a3;white-space:nowrap}
+.marquee span::before{content:"◆";color:var(--coral);margin-right:12px;font-size:9px;vertical-align:2px}
+@keyframes mq{to{transform:translateX(-50%)}}
+/* chat */
+.msg{border-radius:14px}
+.msg.user{border-bottom-right-radius:4px}.msg.assistant{border-bottom-left-radius:4px}
+#q{border-radius:999px;padding:10px 16px}
+#ask button{border-radius:999px;padding:0 18px}
+/* entrance: sections rise and sharpen as they scroll in (JS adds .js; without it everything is visible) */
+.js .reveal{opacity:0;transform:translateY(28px);filter:blur(8px);transition:opacity .9s var(--ease),transform .9s var(--ease),filter .9s var(--ease)}
+.js .reveal.in{opacity:1;transform:none;filter:none}
+@media (prefers-reduced-motion:reduce){.marquee .track{animation:none}.js .reveal{opacity:1;transform:none;filter:none}}
+@media (max-width:860px){.panel{padding:20px 16px 48px}section{padding:48px 0}#p-pres > section:first-child{padding:32px 20px 24px;border-radius:20px}.tabs button{padding:8px 12px}}
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <div class="eyebrow">Value Finders · Credicorp Capital</div>
-    <h1>Ocho activos, un año de mercado, tres perfiles de cliente</h1>
-    <p class="lede" id="lede">Cargando datos…</p>
-    <div class="kpis" id="kpis"></div>
-  </header>
-
-  <section>
-    <h2>Precio relativo (base 100)</h2>
-    <p class="sub">Cierre semanal normalizado al primer día del periodo.</p>
-    <div class="card"><div class="chart"><canvas id="c-prices" aria-label="Precio relativo por activo"></canvas></div></div>
-  </section>
-
-  <section>
-    <h2>Riesgo y retorno por activo</h2>
-    <p class="sub">Retorno del periodo, volatilidad anualizada, peor caída desde máximo y fundamentales del último trimestre.</p>
-    <div class="card scroll"><table id="t-assets"></table></div>
-  </section>
-
-  <section>
-    <h2>Contexto macro</h2>
-    <p class="sub" id="regime"></p>
-    <div class="card"><div class="chart"><canvas id="c-macro" aria-label="USD/COP y tasa a 10 años de EE. UU."></canvas></div></div>
-  </section>
-
-  <section class="grid2">
-    <div>
-      <h2>Eventos</h2>
-      <p class="sub">Noticias que movieron activos o sectores.</p>
-      <div class="card" id="events"></div>
-    </div>
-    <div>
-      <h2>Perfiles de cliente</h2>
-      <p class="sub">Restricciones que cualquier portafolio debe cumplir.</p>
-      <div id="profiles" style="display:grid;gap:12px"></div>
-    </div>
-  </section>
-
-  <footer>Datos del reto, limpiados con <code>hack.web</code>. Cifras regenerables con <code>uv run python -m hack.web</code>.</footer>
-</main>
-
-<button id="chat-toggle" aria-expanded="false" aria-controls="chat">Pregúntale a los datos</button>
-<div id="chat" role="dialog" aria-label="Chat con los datos">
-  <header>Analista (DeepInfra)</header>
-  <div id="log" aria-live="polite"></div>
-  <form id="ask"><input id="q" autocomplete="off" placeholder="¿Qué activo cayó más?" aria-label="Pregunta"><button type="submit">Enviar</button></form>
+<div class="top">
+  <div class="brand">Value Finders · Propuesta</div>
+  <span class="rec-badge" title="Todo lo que muestra esta página es una recomendación; la decisión final es del cliente y su asesor">Recomendación</span>
+  <div class="tabs" role="tablist" aria-label="Secciones">
+    <button role="tab" id="t-pres" aria-controls="p-pres" data-view="pres" aria-selected="true">Presentación</button>
+    <button role="tab" id="t-sim" aria-controls="p-sim" data-view="sim" aria-selected="false" tabindex="-1">Simulador</button>
+    <button role="tab" id="t-datos" aria-controls="p-datos" data-view="datos" aria-selected="false" tabindex="-1">Datos</button>
+    <button role="tab" id="t-chat" data-view="chat" aria-selected="false" tabindex="-1" class="only-mobile">Chat</button>
+  </div>
 </div>
 
+<div class="app" data-view="pres">
+  <div class="main">
+
+  <!-- ============ PRESENTACIÓN ============ -->
+  <main class="panel" role="tabpanel" id="p-pres" aria-labelledby="t-pres">
+    <section>
+      <div class="eyebrow">Data &amp; Analytics · Value Finders 2026</div>
+      <h1>¿Qué recomendamos hoy?</h1>
+      <p class="lede">Cuánto invertir, en qué y con qué riesgo. Con la evidencia a la vista.</p>
+      <div class="grid3" style="margin-top:20px" id="rec-cards"></div>
+      <nav class="qnav" aria-label="Las 5 preguntas del reto">
+        <a href="#q1">1 · Mercado</a><a href="#q2">2 · Señales</a><a href="#qdatos">Datos</a><a href="#q3">3 · Qué significa</a><a href="#q4">4 · Qué hacer</a><a href="#q5">5 · Riesgos</a><a href="#qia">IA</a>
+      </nav>
+      <div class="marquee" role="note" aria-label="Tecnología usada: Python, DuckDB, pandas, NumPy, Monte Carlo, bootstrap por bloques, búsqueda exhaustiva, pytest, Chart.js, Llama 3.3 70B vía DeepInfra, Claude Code">
+        <div class="track" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <section id="q1">
+      <div class="eyebrow">Pregunta 1 de 5</div>
+      <h2>¿Qué pasa en el mercado?</h2>
+      <p class="sub" id="problem"></p>
+      <div class="callout" id="problem-call"></div>
+    </section>
+
+    <section id="q2">
+      <div class="eyebrow">Pregunta 2 de 5</div>
+      <h2>¿Qué señales lo explican?</h2>
+      <div class="grid2" style="margin-top:12px">
+        <div class="card"><h3>Probamos antes de creer</h3>
+          <p class="sub">¿La señal de hoy anticipa lo que viene? 0 = no sirve, 1 = perfecta.</p>
+          <table id="t-signals"></table></div>
+        <div class="card"><h3>Los choques negativos no se recuperan</h3>
+          <p class="sub">Retorno frente al mercado: a 10 días y hoy.</p>
+          <table id="t-events"></table></div>
+      </div>
+      <div class="callout" id="dq-call"></div>
+    </section>
+
+    <section id="qdatos">
+      <div class="eyebrow">Datos confiables</div>
+      <h2>Arquitectura Medallón + calidad DAMA</h2>
+      <div class="medal" role="img" aria-label="Arquitectura Medallón: CSV crudos, Bronze sin transformar, Silver limpio y relacionado, Gold modelo analítico, y consumo en dashboard, chat y reportes">
+        <div class="m raw"><b>Raw</b><span>7 CSV originales</span></div><i></i>
+        <div class="m bronze"><b>Bronze</b><span>sin transformar</span></div><i></i>
+        <div class="m silver"><b>Silver</b><span>limpio y relacionado · 15 reglas SQL</span></div><i></i>
+        <div class="m gold"><b>Gold</b><span>señales · Monte Carlo · recomendación</span></div><i></i>
+        <div class="m use"><b>Consumo</b><span>página · chat IA · Power BI</span></div>
+      </div>
+      <div class="dama" aria-label="Dimensiones de calidad de datos DAMA aplicadas">
+        <span><b>Unicidad</b> 8 filas duplicadas</span><span><b>Validez</b> ids, fechas y números mal escritos</span><span><b>Exactitud</b> precio ×100, ingreso atípico</span>
+        <span><b>Completitud</b> caja, moneda y cierres nulos</span><span><b>Consistencia</b> dos fuentes de precios que no concilian</span><span><b>Oportunidad</b> corte 2026-08-14</span>
+      </div>
+      <p class="fine">Calidad medida con las 6 dimensiones de DAMA-DMBOK. Cada corrección es una regla SQL con su conteo y su prueba automática.</p>
+    </section>
+
+    <section id="q3">
+      <div class="eyebrow">Pregunta 3 de 5</div>
+      <h2>¿Qué significa para el cliente?</h2>
+      <p class="sub">Un promedio esconde el peor caso. Contamos en cuántos futuros el cliente pierde más de lo que tolera: eso es Monte Carlo.</p>
+      <div class="steps">
+        <div class="card"><h3>Partimos de lo que pasó</h3><p class="sub">Retornos diarios reales, en la moneda del cliente.</p></div>
+        <div class="card"><h3>Creamos futuros posibles</h3><p class="sub" id="step2"></p></div>
+        <div class="card"><h3>Contamos los que rompen el mandato</h3><p class="sub">La mayor inversión con máximo <b id="step3-max"></b> de futuros por encima de la caída tolerada.</p></div>
+      </div>
+      <div class="card">
+        <div class="seg" role="group" aria-label="Escenario de la ilustración">
+          <button aria-pressed="true" data-share="all">Todo invertido</button>
+          <button aria-pressed="false" data-share="rec" id="btn-rec">Nuestra recomendación</button>
+        </div>
+        <div class="chart tall"><canvas id="c-paths" role="img" aria-describedby="paths-cap"></canvas></div>
+        <p class="sub" id="paths-cap" aria-live="polite" style="margin-top:10px"></p>
+      </div>
+      <p class="fine">Ilustración con 40 trayectorias; el cálculo oficial usa 2.000.</p>
+      <h3 style="margin-top:24px">Criterio técnico: por qué este algoritmo</h3>
+      <div class="card scroll"><table>
+        <thead><tr><th>Opción</th><th>¿La usamos?</th><th>Por qué</th></tr></thead>
+        <tbody>
+          <tr><td>Modelo predictivo (LightGBM, redes)</td><td class="no">No</td><td>El momentum no predice (≈ 0): aprendería ruido.</td></tr>
+          <tr><td>Optimización media-varianza clásica</td><td class="no">No</td><td>Necesita retornos esperados que los datos no dan.</td></tr>
+          <tr><td>Monte Carlo con bootstrap por bloques</td><td class="yes">Sí</td><td>Mide riesgo sin suponer ganancias; conserva las caídas reales.</td></tr>
+          <tr><td>Búsqueda exhaustiva de portafolios</td><td class="yes">Sí</td><td id="grid-why"></td></tr>
+        </tbody></table></div>
+    </section>
+
+    <section id="q4">
+      <div class="eyebrow">Pregunta 4 de 5</div>
+      <h2>Recomendación: qué hacer</h2>
+      <div class="grid3" style="margin:12px 0" id="hero-stats"></div>
+      <div class="seg" role="group" aria-label="Cliente" id="rec-clients"></div>
+      <div class="card scroll"><table id="t-rec"></table></div>
+      <p class="fine" id="rec-note"></p>
+    </section>
+
+    <section>
+      <div class="eyebrow">Valor para el negocio</div>
+      <h2>Por qué somos mejores</h2>
+      <p class="sub">Convertimos la <b>capacidad de asumir pérdidas</b> en un número: la probabilidad de romper el mandato.</p>
+      <div class="grid3" style="margin-top:16px">
+        <div class="card"><div class="eyebrow">Competencia directa</div><h3 style="margin-top:6px">Bancolombia, Davivienda Corredores, BTG Pactual, Casa de Bolsa, Acciones &amp; Valores</h3>
+          <p class="sub"><b>Diferencia:</b> cada recomendación trae su probabilidad, sus supuestos y qué la cambiaría.</p></div>
+        <div class="card"><div class="eyebrow">Digital</div><h3 style="margin-top:6px">Trii, Ualet</h3>
+          <p class="sub"><b>Diferencia:</b> respuesta en segundos, pero a la medida del mandato.</p></div>
+        <div class="card"><div class="eyebrow">Indirecta</div><h3 style="margin-top:6px">Lulo, RappiPay y otras fintech</h3>
+          <p class="sub"><b>Diferencia:</b> la liquidez recomendada (<b id="liq-share"></b> en Patrimonio Estable) se queda en productos del grupo.</p></div>
+      </div>
+      <div class="callout"><b>tyba no es competencia, es el canal:</b> lleva el simulador a sus usuarios y la liquidez a fondos de Credicorp Capital o CDT de Mibanco.</div>
+      <h3 style="margin-top:24px">Frente a otros portafolios</h3>
+      <div class="seg" role="group" aria-label="Cliente" id="cmp-clients"></div>
+      <div class="card scroll"><table class="cmp" id="t-cmp"></table></div>
+      <div class="callout" id="cmp-call"></div>
+      <p class="fine">Comparación por tipo de oferta según lo que cada entidad comercializa; no afirma capacidades internas de terceros. “Portafolio modelo” = regla fija con 30 % en acciones sobre la misma canasta (supuesto de referencia). “Todo invertido” = partes iguales en los 8 activos. Estrés = régimen de estrés de feb-2026.</p>
+    </section>
+
+    <section id="q5">
+      <div class="eyebrow">Pregunta 5 de 5</div>
+      <h2>¿Qué la cambiaría?</h2>
+      <div class="grid2" style="margin-top:12px">
+        <div><div class="seg" role="group" aria-label="Cliente" id="sens-clients"></div>
+          <div class="card scroll"><table id="t-sens"></table></div></div>
+        <div class="card"><h3>Autocrítica</h3>
+          <ul class="crit" id="crit"></ul></div>
+      </div>
+    </section>
+
+    <section id="qia">
+      <div class="eyebrow">Cómo usamos la IA</div>
+      <h2>La IA ayuda, no decide</h2>
+      <div class="grid3" style="margin-top:12px">
+        <div class="card"><h3>Asistente de código</h3><p class="sub">Claude Code ayudó a escribir SQL, simulación y página; todo con pruebas y revisión del equipo.</p></div>
+        <div class="card"><h3>Chat para el negocio</h3><p class="sub">Llama 3.3 70B responde solo con los datos de esta página. Si algo no está, lo dice.</p></div>
+        <div class="card"><h3>La decisión es auditable</h3><p class="sub">La recomendación sale de un algoritmo explícito y repetible, no de un modelo de lenguaje.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ SIMULADOR ============ -->
+  <section class="panel" role="tabpanel" id="p-sim" aria-labelledby="t-sim" hidden>
+    <div class="eyebrow">Simulador</div>
+    <h1>Mueva la inversión y vea el riesgo</h1>
+    <p class="fine">El simulador parte de nuestra recomendación; cualquier otro valor es una exploración, no una recomendación.</p>
+    <p class="lede">Cada punto se calcula con simulación de Monte Carlo sobre los retornos reales. No se suponen ganancias de las acciones.</p>
+    <div class="seg" role="group" aria-label="Cliente" id="sim-clients"></div>
+    <p class="sub" id="sim-profile"></p>
+    <div class="controls card">
+      <div><label for="r-share">En acciones: <output id="o-share"></output></label><input type="range" id="r-share" min="0" max="100" step="5"></div>
+      <div><label for="r-cash">Rendimiento anual de la liquidez: <output id="o-cash"></output></label><input type="range" id="r-cash" min="0" max="12" step="0.5" value="0"></div>
+      <div>
+        <label>Probabilidad de romper el mandato: <output id="o-p"></output></label>
+        <div class="meter" id="m-p"><i></i></div>
+        <p class="fine" id="o-p-note"></p>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3>Valor del portafolio por cada 1.000</h3>
+        <p class="sub" id="fan-cap" aria-live="polite"></p>
+        <div class="chart"><canvas id="c-fan" role="img" aria-describedby="fan-cap"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Inversión vs. probabilidad de romper el mandato</h3>
+        <p class="sub">Motor oficial: 2.000 trayectorias, peor de dos periodos de riesgo.</p>
+        <div class="chart"><canvas id="c-curve" role="img" aria-label="Curva de probabilidad de romper el mandato según el porcentaje en acciones"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DATOS ============ -->
+  <section class="panel" role="tabpanel" id="p-datos" aria-labelledby="t-datos" hidden>
+    <section>
+      <div class="eyebrow" id="period"></div>
+      <h1>Qué dicen los datos</h1>
+      <p class="lede" id="lede">Cargando datos…</p>
+      <div class="kpis" id="kpis"></div>
+    </section>
+    <section>
+      <h2>Precio relativo (base 100)</h2>
+      <p class="sub">Cierre semanal normalizado al primer día del periodo.</p>
+      <div class="card"><div class="chart"><canvas id="c-prices" aria-label="Precio relativo por activo"></canvas></div></div>
+    </section>
+    <section>
+      <h2>Riesgo y retorno por activo</h2>
+      <p class="sub">Retorno del periodo, volatilidad anualizada, peor caída desde máximo y fundamentales del último trimestre.</p>
+      <div class="card scroll"><table id="t-assets"></table></div>
+    </section>
+    <section>
+      <h2>Contexto macro</h2>
+      <p class="sub" id="regime"></p>
+      <div class="card"><div class="chart"><canvas id="c-macro" aria-label="USD/COP y tasa a 10 años de EE. UU."></canvas></div></div>
+    </section>
+    <section class="grid2">
+      <div><h2>Eventos</h2><p class="sub">Noticias que movieron activos o sectores.</p><div class="card" id="events"></div></div>
+      <div><h2>Perfiles de cliente</h2><p class="sub">Restricciones que cualquier portafolio debe cumplir.</p><div id="profiles" style="display:grid;gap:10px"></div></div>
+    </section>
+  </section>
+  </div>
+
+  <aside class="chat" aria-label="Chat con los datos">
+    <div class="chat-head">
+      <h2>Pregúntale a los datos</h2>
+      <p>Todo lo que responde es una recomendación; la decisión final es del cliente y su asesor.</p>
+    </div>
+    <div id="log" aria-live="polite">
+    </div>
+    <form id="ask"><input id="q" autocomplete="off" placeholder="Escribe tu pregunta…" aria-label="Pregunta"><button type="submit">Enviar</button></form>
+  </aside>
+</div>
+
+<script src="data.js"></script>
 <script>
-const $ = s => document.querySelector(s);
-const pct = v => `<span class="${v >= 0 ? "pos" : "neg"}">${v > 0 ? "+" : ""}${v.toFixed(1)}%</span>`;
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+
+// tech strip (list twice so the loop is seamless) + scroll-in reveal
+const STACK = ["Python 3.12", "DuckDB · SQL", "pandas", "NumPy", "Monte Carlo", "Bootstrap por bloques", "Búsqueda exhaustiva de portafolios", "pytest", "Chart.js", "Llama 3.3 70B", "DeepInfra", "Claude Code"];
+$(".marquee .track").innerHTML = [...STACK, ...STACK].map(s => `<span>${s}</span>`).join("");
+document.documentElement.classList.add("js");
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.08 });
+$$(".panel > section").forEach(s => { s.classList.add("reveal"); io.observe(s); });
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-const PALETTE = ["#0b4ea2","#d1603d","#1d7a4a","#8a5cc2","#b88a00","#2a9fb3","#c2417a","#6b7280"];
+const f1 = v => v.toLocaleString("es-CO", { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+const P = v => `${f1(v * 100)} %`;                          // 0.198 -> "19,8 %"
+const pct = v => `<span class="${v >= 0 ? "pos" : "neg"}">${v > 0 ? "+" : ""}${f1(v)} %</span>`;
+const PALETTE = [css("--ink"), "#ea6852", "#639bcb", "#54565a", "#887b2e", "#8d9fd0", "#ce6854", "#919b9b"];
+const D = window.DATA, SIM = D?.simulacion;
+const FOCUS = "CL_02";                                       // the client the pitch is built around
+const profile = id => D.perfiles_cliente.find(p => p.client_id === id);
+const charts = {};
 
-fetch("data.json").then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(render)
-  .catch(() => $("#lede").textContent = "Sin data.json: corre `uv run python -m hack.web` y sirve con web/server.py.");
+// ---------- Monte Carlo (same method as hack.decision: demeaned block bootstrap, no return assumed) ----------
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function simulate(ret, share, cashYr, months, n, seed = 7) {
+  const block = SIM.bloque, days = months * 21, rnd = rng(seed);
+  const mean = ret.reduce((a, b) => a + b, 0) / ret.length, x = ret.map(v => v - mean);
+  const cash = Math.pow(1 + cashYr, 1 / 252) - 1, paths = [], dd = [];
+  for (let i = 0; i < n; i++) {
+    let v = 1, peak = 1, worst = 0, d = 0; const m = [1];
+    while (d < days) {
+      const s = Math.floor(rnd() * (x.length - block + 1));
+      for (let j = 0; j < block && d < days; j++, d++) {
+        v *= 1 + share * x[s + j] + (1 - share) * cash;
+        if (v > peak) peak = v; else worst = Math.min(worst, v / peak - 1);
+        if (d % 21 === 20) m.push(v);
+      }
+    }
+    paths.push(m); dd.push(worst);
+  }
+  return { paths, dd };
+}
+const quantile = (a, q) => { const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(q * s.length))]; };
 
-function render(d) {
-  const A = d.activos, byRet = [...A].sort((a, b) => b.retorno_pct - a.retorno_pct);
+function lineChart(el, data, options = {}) {
+  el.chart?.destroy();
+  el.chart = new Chart(el, { type: "line", data, options: { maintainAspectRatio: false, animation: false, interaction: { mode: "index", intersect: false },
+    elements: { line: { tension: .3, borderCapStyle: "round", borderJoinStyle: "round" }, point: { radius: 0, hoverRadius: 5, hitRadius: 12 } },
+    layout: { padding: { top: 6, right: 8 } },
+    plugins: { legend: { position: "bottom", labels: { usePointStyle: true, pointStyle: "line", boxWidth: 28, padding: 18, font: { size: 12.5 } } },
+      tooltip: { backgroundColor: "rgba(16,19,29,.95)", titleColor: "#fff", bodyColor: "#e8eaf0", borderColor: css("--coral"), borderWidth: 1, padding: 12, cornerRadius: 8, boxPadding: 5, usePointStyle: true } },
+    ...options,
+    scales: Object.fromEntries(Object.entries(options.scales || { x: {}, y: {} }).map(([k, v]) => [k, { ...v, border: { display: false },
+      grid: k.startsWith("x") ? { display: false } : { color: css("--line"), drawTicks: false, ...v.grid },
+      ticks: { maxRotation: 0, autoSkipPadding: 18, padding: 8, ...v.ticks } }])) } });
+  return el.chart;
+}
+const segButtons = (el, onPick, active) => {
+  el.innerHTML = Object.keys(SIM.clientes).map(id => `<button data-id="${id}" aria-pressed="${id === active}">${esc(profile(id).profile_name)}</button>`).join("");
+  el.onclick = e => { const b = e.target.closest("button"); if (!b) return; el.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); onPick(b.dataset.id); };
+};
+
+if (!D) $("#hero-lede").textContent = "Falta web/data.js: corre `make web`.";
+else {
+  Chart.defaults.color = css("--muted"); Chart.defaults.borderColor = css("--line"); Chart.defaults.font.family = "Inter, system-ui, sans-serif";
+  renderPresentation(); renderSimulator(); renderData();
+}
+
+// ---------- Presentación ----------
+function renderPresentation() {
+  const ids = Object.keys(SIM.clientes), c = SIM.clientes[FOCUS], p = profile(FOCUS), cmp = c.comparacion;
+  const tol = +p.max_drawdown_tolerance_pct, saved = (cmp.nosotros.estres - cmp.todo_invertido.estres) * 1000;
+  const names = Object.fromEntries(D.activos.map(a => [a.asset_id, a.name]));
+  const clientSeg = (el, draw) => { segButtons(el, draw, FOCUS); draw(FOCUS); };
+
+  // answer first: one card per client
+  $("#rec-cards").innerHTML = ids.map(id => {
+    const x = SIM.clientes[id], q = profile(id), k = x.comparacion;
+    return `<div class="card stat${id === FOCUS ? " focus" : ""}"><span class="label">${esc(q.profile_name)} · ${esc(q.priority)}</span>
+      <span class="big">${P(x.renta_variable)}</span>
+      <span class="sub"><b>en acciones</b> · ${P(1 - x.renta_variable)} en liquidez ${esc(q.base_currency)} · riesgo de romper el mandato ${P(k.todo_invertido.p)} → <b>${P(k.nosotros.p)}</b></span></div>`;
+  }).join("");
+
+  // 1 · market
+  const mildest = Math.max(...D.activos.map(a => a.max_drawdown_pct)), R = D.regimen_riesgo_dias;
+  $("#problem").textContent = `En los últimos 12 meses ninguno de los ${D.activos.length} activos cayó menos de ${f1(-mildest)} % desde su pico, y solo ${D.activos.filter(a => a.retorno_pct > 0).length} terminan en positivo. Hubo ${R.Stress || 0} días de estrés y ${D.eventos.length} eventos que movieron activos o sectores.`;
+  $("#problem-call").innerHTML = `Un portafolio en partes iguales cayó <b>${f1(-cmp.todo_invertido.caida_12m * 100)} %</b> en ${p.base_currency}. ${esc(p.profile_name)} tolera <b>${tol} %</b>. El reto no es elegir ganadores: es decidir <b>cuánto</b> invertir.`;
+
+  // 2 · signals
+  $("#t-signals").innerHTML = `<thead><tr><th>Señal → lo que intenta anticipar</th><th class="n">Correlación</th><th>¿Sirve?</th></tr></thead><tbody>`
+    + SIM.senales.map(s => `<tr><td>${esc(s["señal"])}</td><td class="n">${s.ic_medio.toLocaleString("es-CO")}</td><td class="${Math.abs(s.t) > 2 ? "yes" : "no"}">${Math.abs(s.t) > 2 ? "Sí" : "No"}</td></tr>`).join("") + "</tbody>";
+  $("#t-events").innerHTML = `<thead><tr><th>Evento</th><th class="n">10 días</th><th class="n">Hoy</th></tr></thead><tbody>`
+    + [...SIM.eventos_impacto].sort((a, b) => a.car_hoy - b.car_hoy).map(e => `<tr><td>${esc(names[e.asset_id] || e.asset_id)}<br><span class="sub">${esc(e.headline)}</span></td><td class="n">${pct(e.car_10d * 100)}</td><td class="n">${pct(e.car_hoy * 100)}</td></tr>`).join("") + "</tbody>";
+  const dq = SIM.calidad_datos;
+  $("#dq-call").innerHTML = `<b>Los datos venían crudos.</b> Corregimos ${dq.length} problemas, cada uno con una regla explícita en SQL (duplicados, identificadores mal escritos, fechas en dos formatos, errores de decimal, entre otros). El más importante: ${esc(dq.at(-1).problema.toLowerCase())} (${esc(dq.at(-1).regla)}).`;
+
+  // 3 · what it means (Monte Carlo)
+  $("#step2").textContent = `Barajamos bloques de ${SIM.bloque} días de esa historia para armar ${SIM.trayectorias.toLocaleString("es-CO")} futuros posibles de ${p.horizon_months} meses. Sin inventar ganancias: solo medimos riesgo.`;
+  $("#step3-max").textContent = P(SIM.max_prob);
+  $("#grid-why").textContent = `Probamos ${c.portafolios.evaluados.toLocaleString("es-CO")} combinaciones una por una; ${c.portafolios.cumplen_mandato.toLocaleString("es-CO")} cumplen la restricción de ${p.profile_name}. Sin cajas negras.`;
+  const drawPaths = mode => {
+    const share = mode === "all" ? 1 : c.renta_variable, ret = mode === "all" ? c.retornos_partes_iguales : c.retornos_mix;
+    const { paths, dd } = simulate(ret, share, 0, +p.horizon_months, 40, 11);
+    const broke = dd.filter(d => d < -tol / 100).length;
+    lineChart($("#c-paths"), {
+      labels: paths[0].map((_, i) => i),
+      datasets: paths.map((m, i) => ({ data: m.map(v => v * 1000), borderColor: dd[i] < -tol / 100 ? css("--coral") : css("--faint"), borderWidth: dd[i] < -tol / 100 ? 1.8 : 1.2, pointRadius: 0, tension: .2 })),
+    }, { plugins: { legend: { display: false }, tooltip: { enabled: false } },
+         scales: { x: { title: { display: true, text: "Meses" } }, y: { title: { display: true, text: `Valor por cada 1.000 ${p.base_currency}` } } } });
+    $("#paths-cap").innerHTML = `${esc(p.profile_name)}: <b style="color:var(--coral)">${broke} de 40</b> futuros simulados rompen el mandato (caída mayor a ${tol} % desde un máximo) ${mode === "all" ? "con todo invertido en partes iguales" : `con ${P(c.renta_variable)} en acciones`}.`;
+  };
+  $("#btn-rec").textContent = `Nuestra recomendación (${P(c.renta_variable)})`;
+  $("#q3 .seg").onclick = e => { const b = e.target.closest("button"); if (!b) return; $$("#q3 .seg button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawPaths(b.dataset.share); };
+  drawPaths("all");
+
+  // 4 · what to do
+  $("#hero-stats").innerHTML = [
+    [P(c.renta_variable), `recomendado en acciones para ${esc(p.profile_name)}`, `${P(1 - c.renta_variable)} en liquidez en ${p.base_currency}`],
+    [`${P(cmp.todo_invertido.p)} <small>→ ${P(cmp.nosotros.p)}</small>`, "probabilidad de romper el mandato", "todo invertido → nuestra propuesta"],
+    [`${Math.round(saved)} M`, `por cada 1.000 M ${p.base_currency}`, "pérdida evitada en un solo episodio de estrés"],
+  ].map(([v, l, s]) => `<div class="card stat"><span class="label">${l}</span><span class="big">${v}</span><span class="sub">${s}</span></div>`).join("");
+  clientSeg($("#rec-clients"), id => {
+    const x = SIM.clientes[id], q = profile(id), ref = Object.fromEntries(D.activos.map(a => [a.asset_id, a]));
+    const rows = Object.entries(x.pesos).sort((a, b) => b[1] - a[1]);
+    $("#t-rec").innerHTML = `<thead><tr><th>Posición recomendada</th><th>Sector · país</th><th class="n">% del portafolio</th><th class="n">Por cada 1.000 M ${esc(q.base_currency)}</th></tr></thead><tbody>`
+      + `<tr><td><b>Liquidez en ${esc(q.base_currency)}</b></td><td>—</td><td class="n"><b>${P(1 - x.renta_variable)}</b></td><td class="n"><b>${Math.round((1 - x.renta_variable) * 1000)} M</b></td></tr>`
+      + rows.map(([a, w]) => `<tr><td>${esc(ref[a].name)}</td><td>${esc(ref[a].sector)} · ${esc(ref[a].country)}</td><td class="n">${P(w * x.renta_variable)}</td><td class="n">${Math.round(w * x.renta_variable * 1000)} M</td></tr>`).join("") + "</tbody>";
+    const out = D.activos.filter(a => !x.pesos[a.asset_id]).map(a => a.name);
+    $("#rec-note").textContent = `Fuera de la canasta: ${out.join(", ")}. Restricción del mandato: ${q.constraint}.`;
+  });
+
+  // value vs competition
+  $("#liq-share").textContent = P(1 - c.renta_variable);
+  clientSeg($("#cmp-clients"), id => {
+    const x = SIM.clientes[id], q = profile(id), k = x.comparacion;
+    const cell = (v, fmt, ours) => `<td class="n${ours ? " ours" : ""}">${fmt(v)}</td>`;
+    const money = v => `${Math.round(v * 1000)} M`;
+    const row = (label, key, fmt) => `<tr><th scope="row">${label}</th>${cell(k.todo_invertido[key], fmt)}${cell(k.modelo_30[key], fmt)}${cell(k.nosotros[key], fmt, true)}</tr>`;
+    const qual = (label, a, b, c) => `<tr><th scope="row">${label}</th><td>${a}</td><td>${b}</td><td class="ours">${c}</td></tr>`;
+    const Y = '<span class="yes">✓ Sí</span>', N = '<span class="no">✗ No</span>';
+    $("#t-cmp").innerHTML = `<thead><tr><th></th><th class="n">Todo invertido</th><th class="n">Portafolio modelo (30 %)</th><th class="n ours">Nuestra propuesta (${P(x.renta_variable)})</th></tr></thead><tbody>`
+      + row(`Probabilidad de romper el mandato (${q.max_drawdown_tolerance_pct} %)`, "p", P)
+      + row(`Pérdida en el estrés de feb-2026, por cada 1.000 M ${q.base_currency}`, "estres", money)
+      + row("Peor caída en 12 meses", "caida_12m", P)
+      + qual("Mide la probabilidad de romper el mandato", N, N, Y)
+      + qual("El tamaño se ajusta a cada cliente", N, '<span class="mid">Por categoría</span>', Y)
+      + qual("Riesgo medido en la moneda del cliente", N, N, Y)
+      + qual("Cada supuesto visible y con su efecto", N, N, Y) + "</tbody>";
+  });
+  const all = ids.map(cid => ({ name: profile(cid).profile_name, rv: SIM.clientes[cid].renta_variable, p30: SIM.clientes[cid].comparacion.modelo_30.p }));
+  const over = all.filter(a => a.rv < .30), under = all.filter(a => a.rv > .30);
+  $("#cmp-call").innerHTML = `Una regla fija no sirve para todos. `
+    + (over.length ? `Para <b>${over.map(a => esc(a.name)).join(" y ")}</b>, 30 % es demasiado (${over.map(a => P(a.p30)).join(" y ")} de probabilidad de romper el mandato). ` : "")
+    + (under.length ? `Para <b>${under.map(a => esc(a.name)).join(" y ")}</b>, 30 % es poco: su mandato soporta ${under.map(a => P(a.rv)).join(" y ")}, y el resto es crecimiento que se deja en la mesa.` : "");
+
+  // 5 · risks, assumptions, self-critique
+  clientSeg($("#sens-clients"), id => {
+    const x = SIM.clientes[id];
+    $("#t-sens").innerHTML = `<thead><tr><th>Si cambia…</th><th class="n">En acciones</th></tr></thead><tbody>`
+      + x.sensibilidad.map(([k, v], i) => `<tr><td>${i ? esc(k) : `<b>${esc(k)}</b>`}</td><td class="n">${i ? P(v) : `<b>${P(v)}</b>`}</td></tr>`).join("") + "</tbody>";
+  });
+  const same = new Set(ids.map(id => JSON.stringify(SIM.clientes[id].pesos))).size === 1;
+  const intraday = c.sensibilidad.find(([k]) => k.toLowerCase().includes("intradía"));
+  $("#crit").innerHTML = [
+    same && "Los tres clientes reciben la misma canasta de acciones; lo que cambia es cuánto se invierte. La canasta cumple los tres mandatos, pero el siguiente paso es optimizarla por cliente.",
+    `Los dos archivos de precios (diario e intradía) no concilian: usamos el intradía solo como historia de riesgo anterior.${intraday ? ` Si se descarta, ${esc(p.profile_name)} subiría a ${P(intraday[1])}.` : ""}`,
+    "La liquidez rinde 0 % en el cálculo oficial: subestima lo que gana el cliente conservador (el Simulador permite cambiarlo).",
+    `Aceptar hasta ${P(SIM.max_prob)} de probabilidad de romper el mandato es una decisión de negocio, no técnica: la tabla muestra qué pasa si se exige más.`,
+    "Los datos son sintéticos y la historia reciente es de un año: la recomendación se debe recalcular con cada dato nuevo.",
+  ].filter(Boolean).map(t => `<li>${t}</li>`).join("");
+}
+
+// ---------- Simulador ----------
+function renderSimulator() {
+  let id = FOCUS;
+  const update = () => {
+    const c = SIM.clientes[id], p = profile(id), share = +$("#r-share").value / 100, cashYr = +$("#r-cash").value / 100, tol = +p.max_drawdown_tolerance_pct / 100;
+    $("#o-share").textContent = `${Math.round(share * 100)} %`; $("#o-cash").textContent = `${f1(cashYr * 100)} %`;
+    const i = c.curva.rv.findIndex(v => Math.abs(v - share) < 1e-6), prob = c.curva.p[i], bad = prob > SIM.max_prob;
+    $("#o-p").textContent = P(prob);
+    $("#m-p").className = `meter${bad ? " bad" : ""}`; $("#m-p i").style.width = `${prob * 100}%`;
+    $("#o-p-note").textContent = bad ? `Supera el ${P(SIM.max_prob)} aceptado. Recomendado: ${P(c.renta_variable)}.` : `Dentro del límite de ${P(SIM.max_prob)}. Nuestra recomendación: ${P(c.renta_variable)}.`;
+
+    const months = +p.horizon_months, sim = simulate(c.retornos_mix, share, cashYr, months, 1000);
+    const band = q => sim.paths[0].map((_, m) => quantile(sim.paths.map(x => x[m]), q) * 1000);
+    const lo = band(.05), mid = band(.5), hi = band(.95);
+    const allIn = simulate(c.retornos_partes_iguales, 1, 0, months, 1000), allLo = allIn.paths[0].map((_, m) => quantile(allIn.paths.map(x => x[m]), .05) * 1000);
+    lineChart($("#c-fan"), { labels: mid.map((_, m) => m), datasets: [
+      { label: "Escenario malo (P5)", data: lo, borderColor: css("--coral"), pointRadius: 0, borderWidth: 2 },
+      { label: "Escenario central (P50)", data: mid, borderColor: css("--ink"), pointRadius: 0, borderWidth: 2, fill: { target: 0 }, backgroundColor: "rgba(99,155,203,.15)" },
+      { label: "Escenario bueno (P95)", data: hi, borderColor: css("--blue"), pointRadius: 0, borderWidth: 2, fill: { target: 1 }, backgroundColor: "rgba(99,155,203,.15)" },
+      { label: "Todo invertido, escenario malo", data: allLo, borderColor: css("--faint"), borderDash: [5, 4], pointRadius: 0, borderWidth: 2 },
+    ] }, { scales: { x: { title: { display: true, text: "Meses" } } } });
+    $("#fan-cap").textContent = `En ${months} meses, en el 5 % de los peores futuros el portafolio termina en ${Math.round(lo.at(-1))} o menos por cada 1.000 ${p.base_currency}; todo invertido, en ${Math.round(allLo.at(-1))}.`;
+
+    const curve = $("#c-curve");
+    if (!curve.chart) lineChart(curve, { labels: c.curva.rv.map(v => `${Math.round(v * 100)} %`), datasets: [
+      { label: "Probabilidad de romper el mandato", data: [], borderColor: css("--accent"), pointRadius: 0, borderWidth: 2.5 },
+      { label: "Límite aceptado", data: [], borderColor: css("--muted"), borderDash: [5, 4], pointRadius: 0, borderWidth: 1.5 },
+      { label: "Selección actual", data: [], borderColor: css("--ink"), backgroundColor: css("--ink"), pointRadius: 6, showLine: false } ] },
+      { scales: { y: { min: 0, max: 1, ticks: { callback: v => `${v * 100} %` } }, x: { title: { display: true, text: "En acciones" } } },
+        plugins: { legend: { position: "bottom", labels: { boxWidth: 12 } }, tooltip: { callbacks: { label: t => `${t.dataset.label}: ${P(t.raw ?? 0)}` } } } });
+    curve.chart.data.datasets[0].data = c.curva.p;
+    curve.chart.data.datasets[1].data = c.curva.rv.map(() => SIM.max_prob);
+    curve.chart.data.datasets[2].data = c.curva.rv.map((_, j) => j === i ? prob : null);
+    curve.chart.update();
+  };
+  const pick = cid => {
+    id = cid; const p = profile(cid);
+    $("#sim-profile").textContent = `${p.base_currency} · ${p.horizon_months} meses · tolera ${p.max_drawdown_tolerance_pct} % de caída · ${p.constraint}`;
+    $("#r-share").value = Math.round(SIM.clientes[cid].renta_variable * 100); update();
+  };
+  segButtons($("#sim-clients"), pick, FOCUS);
+  let t; $("#r-share").oninput = $("#r-cash").oninput = () => { clearTimeout(t); t = setTimeout(update, 60); };
+  pick(FOCUS);
+}
+
+// ---------- Datos ----------
+function renderData() {
+  const A = D.activos, byRet = [...A].sort((a, b) => b.retorno_pct - a.retorno_pct);
   const best = byRet[0], worst = byRet.at(-1), calm = [...A].sort((a, b) => a.vol_anual_pct - b.vol_anual_pct)[0];
-  const up = A.filter(a => a.retorno_pct > 0).length;
-  $("#lede").textContent = `Del ${d.periodo[0]} al ${d.periodo[1]}. Solo ${up} de ${A.length} activos terminan el periodo en positivo.`;
+  const up = A.filter(a => a.retorno_pct > 0).length, R = D.regimen_riesgo_dias;
+  $("#period").textContent = `${D.periodo[0]} → ${D.periodo[1]}`;
+  $("#lede").textContent = `${A.length} activos, ${D.perfiles_cliente.length} perfiles de cliente. Solo ${up} de ${A.length} activos terminan el periodo en positivo.`;
   $("#kpis").innerHTML = [
-    ["Mejor retorno", pct(best.retorno_pct), best.name],
-    ["Peor retorno", pct(worst.retorno_pct), worst.name],
-    ["Menor volatilidad", `${calm.vol_anual_pct.toFixed(1)}%`, calm.name],
-    ["Días en estrés", (d.regimen_riesgo_dias.Stress || 0), `de ${Object.values(d.regimen_riesgo_dias).reduce((a, b) => a + b, 0)} días hábiles`],
-  ].map(([k, v, s]) => `<div class="kpi"><span>${k}</span><b>${v}</b><span>${esc(s)}</span></div>`).join("");
-
-  Chart.defaults.color = css("--muted"); Chart.defaults.borderColor = css("--line");
-  Chart.defaults.font.family = "IBM Plex Sans";
-  const S = d.serie_base100;
-  new Chart($("#c-prices"), { type: "line",
-    data: { labels: S.fechas, datasets: A.map((a, i) => ({ label: a.name, data: S[a.asset_id], borderColor: PALETTE[i], pointRadius: 0, borderWidth: 2, tension: .2 })) },
-    options: { maintainAspectRatio: false, interaction: { mode: "index", intersect: false }, plugins: { legend: { position: "bottom", labels: { boxWidth: 12 } } } } });
-
-  const F = Object.fromEntries(d.fundamentales.map(f => [f.issuer_id, f]));
-  $("#t-assets").innerHTML = `<thead><tr><th>Activo</th><th>Sector</th><th>País</th><th class="n">Cierre USD</th><th class="n">Retorno</th><th class="n">Vol. anual</th><th class="n">Máx. caída</th><th class="n">Margen EBITDA</th><th class="n">Deuda neta/EBITDA</th></tr></thead><tbody>` +
-    byRet.map(a => { const f = F[a.issuer_id] || {};
-      return `<tr><td>${esc(a.name)}</td><td>${esc(a.sector)}</td><td>${esc(a.country)}</td><td class="n">${a.ultimo_cierre.toFixed(2)}</td><td class="n">${pct(a.retorno_pct)}</td><td class="n">${a.vol_anual_pct.toFixed(1)}%</td><td class="n">${pct(a.max_drawdown_pct)}</td><td class="n">${f.margen_ebitda_pct?.toFixed(1) ?? "–"}%</td><td class="n">${f.deuda_neta_ebitda?.toFixed(2) ?? "–"}x</td></tr>`; }).join("") + "</tbody>";
-
-  const R = d.regimen_riesgo_dias;
+    ["Mejor retorno", pct(best.retorno_pct), best.name], ["Peor retorno", pct(worst.retorno_pct), worst.name],
+    ["Menor volatilidad", `${f1(calm.vol_anual_pct)} %`, calm.name],
+    ["Días en estrés", R.Stress || 0, `de ${Object.values(R).reduce((a, b) => a + b, 0)} días hábiles`],
+  ].map(([k, v, s]) => `<div class="card kpi"><span>${k}</span><b>${v}</b><span>${esc(s)}</span></div>`).join("");
+  const S = D.serie_base100;
+  lineChart($("#c-prices"), { labels: S.fechas, datasets: A.map((a, i) => ({ label: a.name, data: S[a.asset_id], borderColor: PALETTE[i], pointRadius: 0, borderWidth: 2, tension: .2 })) });
+  const F = Object.fromEntries(D.fundamentales.map(f => [f.issuer_id, f]));
+  $("#t-assets").innerHTML = `<thead><tr><th>Activo</th><th>Sector</th><th>País</th><th class="n">Cierre USD</th><th class="n">Retorno</th><th class="n">Vol. anual</th><th class="n">Máx. caída</th><th class="n">Margen EBITDA</th><th class="n">Deuda neta/EBITDA</th></tr></thead><tbody>`
+    + byRet.map(a => { const f = F[a.issuer_id] || {};
+      return `<tr><td>${esc(a.name)}</td><td>${esc(a.sector)}</td><td>${esc(a.country)}</td><td class="n">${a.ultimo_cierre.toFixed(2)}</td><td class="n">${pct(a.retorno_pct)}</td><td class="n">${f1(a.vol_anual_pct)} %</td><td class="n">${pct(a.max_drawdown_pct)}</td><td class="n">${f.margen_ebitda_pct != null ? f1(f.margen_ebitda_pct) + " %" : "–"}</td><td class="n">${f.deuda_neta_ebitda?.toFixed(2) ?? "–"}x</td></tr>`; }).join("") + "</tbody>";
   $("#regime").textContent = `Régimen de riesgo: ${Object.entries(R).map(([k, v]) => `${k} ${v} días`).join(" · ")}.`;
-  const M = d.macro_semanal;
-  new Chart($("#c-macro"), { type: "line",
-    data: { labels: M.fechas, datasets: [
-      { label: "USD/COP", data: M.usd_cop, borderColor: PALETTE[0], yAxisID: "y", pointRadius: 0, borderWidth: 2 },
-      { label: "Tasa 10 años EE. UU. (%)", data: M.us_10y, borderColor: PALETTE[1], yAxisID: "y1", pointRadius: 0, borderWidth: 2 }] },
-    options: { maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
-      scales: { y: { position: "left" }, y1: { position: "right", grid: { drawOnChartArea: false } } },
-      plugins: { legend: { position: "bottom", labels: { boxWidth: 12 } } } } });
-
+  const M = D.macro_semanal;
+  lineChart($("#c-macro"), { labels: M.fechas, datasets: [
+    { label: "USD/COP", data: M.usd_cop, borderColor: PALETTE[0], yAxisID: "y", pointRadius: 0, borderWidth: 2 },
+    { label: "Tasa 10 años EE. UU. (%)", data: M.us_10y, borderColor: PALETTE[1], yAxisID: "y1", pointRadius: 0, borderWidth: 2 }] },
+    { scales: { y: { position: "left" }, y1: { position: "right", grid: { drawOnChartArea: false } } } });
   const names = Object.fromEntries(A.map(a => [a.asset_id, a.name]));
-  $("#events").innerHTML = d.eventos.map(e => `<div class="ev"><time>${esc(e.event_date)}</time><div><b>${esc(names[e.scope] || e.scope)}</b><span class="tag ${esc(e.severity)}">${esc(e.severity)}</span><br>${esc(e.headline)}</div></div>`).join("");
-  $("#profiles").innerHTML = d.perfiles_cliente.map(p => `<div class="card profile"><h3>${esc(p.profile_name)}</h3><dl>
+  $("#events").innerHTML = D.eventos.map(e => `<div class="ev"><time>${esc(e.event_date)}</time><div><b>${esc(names[e.scope] || e.scope)}</b><span class="tag ${esc(e.severity)}">${esc(e.severity)}</span><br>${esc(e.headline)}</div></div>`).join("");
+  $("#profiles").innerHTML = D.perfiles_cliente.map(p => `<div class="card profile"><h3>${esc(p.profile_name)}</h3><dl>
     <dt>Moneda</dt><dd>${esc(p.base_currency)}</dd><dt>Horizonte</dt><dd>${esc(p.horizon_months)} meses</dd>
-    <dt>Riesgo</dt><dd>${esc(p.risk_tolerance)} · caída máx. ${esc(p.max_drawdown_tolerance_pct)}%</dd>
+    <dt>Riesgo</dt><dd>${esc(p.risk_tolerance)} · caída máx. ${esc(p.max_drawdown_tolerance_pct)} %</dd>
     <dt>Prioridad</dt><dd>${esc(p.priority)}</dd><dt>Restricción</dt><dd>${esc(p.constraint)}</dd></dl></div>`).join("");
 }
 
-// chat: history lives in the page; the server adds the system prompt and the API key
-const history = [];
-const add = (role, text) => { const el = document.createElement("div"); el.className = `msg ${role}`; el.textContent = text; $("#log").append(el); $("#log").scrollTop = 1e9; return el; };
-$("#chat-toggle").onclick = () => { const open = $("#chat").classList.toggle("open"); $("#chat-toggle").setAttribute("aria-expanded", open); if (open) $("#q").focus(); };
-$("#ask").onsubmit = async e => {
-  e.preventDefault();
-  const q = $("#q").value.trim(); if (!q) return;
-  $("#q").value = ""; add("user", q); history.push({ role: "user", content: q });
-  const wait = add("assistant", "…");
-  try {
-    const r = await fetch("api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: history }) });
-    const j = await r.json();
-    if (!r.ok) throw new Error(j.error || r.status);
-    wait.textContent = j.reply; history.push({ role: "assistant", content: j.reply });
-  } catch (err) { wait.remove(); add("error", `Error: ${err.message}`); history.pop(); }
+// ---------- Tabs (arrow keys move between them) ----------
+const tabs = $$('[role=tab]');
+function show(v) {
+  tabs.forEach(t => { const on = t.dataset.view === v; t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1; });
+  $$('[role=tabpanel]').forEach(p => p.hidden = p.id !== `p-${v}`);
+  $(".app").dataset.view = v;
+  $(".main").scrollTop = 0;
+  if (v === "chat") $("#q").focus();
+}
+tabs.forEach(t => t.onclick = () => { show(t.dataset.view); window.history.replaceState(null, "", "#" + t.dataset.view); });
+if (tabs.some(t => t.dataset.view === location.hash.slice(1))) show(location.hash.slice(1));   // #sim, #datos: deep links for the demo
+$(".tabs").onkeydown = e => {
+  if (!["ArrowRight", "ArrowLeft"].includes(e.key)) return;
+  const vis = tabs.filter(t => t.offsetParent), i = vis.indexOf(document.activeElement);
+  const next = vis[(i + (e.key === "ArrowRight" ? 1 : -1) + vis.length) % vis.length]; next.focus(); show(next.dataset.view);
 };
+
+// ---------- Chat: browser -> DeepInfra directly (CORS allowed). The key lives in this browser's localStorage, never in the file ----------
+const URL = "https://api.deepinfra.com/v1/openai/chat/completions";
+const MODELS = ["meta-llama/Llama-3.3-70B-Instruct-Turbo", "meta-llama/Llama-3.3-70B-Instruct"];   // fastest first; falls back if the first is unavailable
+// Only what an answer needs: no weekly series, no daily returns. Smaller prompt = first word sooner.
+const ends = (o, keys) => Object.fromEntries(keys.map(k => [k, [o[k][0], o[k].at(-1)]]));
+const context = D && JSON.stringify({
+  periodo: D.periodo, activos: D.activos, fundamentales: D.fundamentales, eventos: D.eventos, perfiles_cliente: D.perfiles_cliente,
+  regimen_riesgo_dias: D.regimen_riesgo_dias, macro_inicio_fin: ends(D.macro_semanal, ["usd_cop", "us_10y"]),
+  simulacion: { max_prob: SIM.max_prob, senales: SIM.senales, eventos_impacto: SIM.eventos_impacto, calidad_datos: SIM.calidad_datos,
+    clientes: Object.fromEntries(Object.entries(SIM.clientes).map(([k, v]) => [k, { renta_variable: v.renta_variable, pesos: v.pesos,
+      comparacion: v.comparacion, sensibilidad: v.sensibilidad, portafolios: v.portafolios,
+      prob_romper_mandato_por_pct_acciones: Object.fromEntries(v.curva.rv.map((x, i) => [Math.round(x * 100), +v.curva.p[i].toFixed(3)]).filter(([x]) => x % 10 === 0 || x === Math.round(v.renta_variable * 100))) }])) } });
+const SYSTEM = "Eres el analista del equipo en el hackathon Value Finders de Credicorp Capital. Responde en español, en MÁXIMO 3 frases cortas, con el número clave primero. "
+  + "Usa SOLO los datos del JSON; si algo no está, dilo en una frase. Método: Monte Carlo con bootstrap por bloques de 10 días, 2.000 trayectorias, sin suponer retornos; "
+  + "se elige la mayor inversión en acciones con probabilidad de romper la caída máxima del cliente <= 20 % en el peor de dos periodos de riesgo. "
+  + "'modelo_30' = portafolio modelo con 30 % en acciones (referencia). Datos: arquitectura Medallón (Raw, Bronze, Silver, Gold) y calidad con las dimensiones de DAMA. "
+  + "Presenta las cifras como RECOMENDACIÓN del equipo, nunca como orden ni garantía; la decisión final es del cliente y su asesor. No des asesoría personalizada a personas reales.\n\nDATOS:\n" + (context || "{}");
+const store = { get: () => { try { return localStorage.getItem("deepinfra_key"); } catch { return null; } },
+                set: k => { try { localStorage.setItem("deepinfra_key", k); } catch {} } };
+let key = store.get();
+const askKey = () => { const k = prompt("Pega tu API key de DeepInfra (se guarda solo en este navegador):", key || ""); if (k?.trim()) store.set(key = k.trim()); return key; };
+
+const turns = [];
+const add = (role, text) => { const el = document.createElement("div"); el.className = `msg ${role}`; el.textContent = text; $("#log").append(el); $("#log").scrollTop = 1e9; return el; };
+// What the person is looking at right now travels with the question, so "¿y si subo a esto?" just works.
+const screenNote = () => { const view = $(".app").dataset.view, sim = $("#o-share")?.textContent;
+  return `[Pantalla: ${view}${sim ? `; simulador en ${sim} en acciones, liquidez al ${$("#o-cash").textContent}, probabilidad de romper el mandato ${$("#o-p").textContent}` : ""}]`; };
+async function ask(q) {
+  $("#chips")?.remove();
+  add("user", q); turns.push({ role: "user", content: q });
+  const wait = add("assistant", "…"), btn = $("#ask button");
+  btn.disabled = true;
+  try {
+    if (!key && !askKey()) throw new Error("falta la API key de DeepInfra");
+    const messages = [{ role: "system", content: SYSTEM + clientNote() }, ...turns.slice(-8, -1), { role: "user", content: `${screenNote()}\n${q}` }];
+    let r;
+    for (const model of MODELS) {
+      r = await fetch(URL, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+        body: JSON.stringify({ model, temperature: 0.2, max_tokens: 220, stream: true, messages }) });
+      if (r.ok || r.status === 401) break;   // a bad key fails the same on every model
+    }
+    if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error?.message || j.detail?.error || r.status); }
+    // Stream: the first words show up in well under a second instead of waiting for the whole answer.
+    const reader = r.body.getReader(), dec = new TextDecoder(); let buf = "", reply = "";
+    for (;;) {
+      const { done, value } = await reader.read(); if (done) break;
+      buf += dec.decode(value, { stream: true });
+      const lines = buf.split("\n"); buf = lines.pop();
+      for (const line of lines) {
+        if (!line.startsWith("data:") || line.includes("[DONE]")) continue;
+        try { reply += JSON.parse(line.slice(5)).choices[0]?.delta?.content || ""; } catch {}
+        wait.textContent = reply || "…"; $("#log").scrollTop = 1e9;
+      }
+    }
+    if (!reply) throw new Error("respuesta vacía");
+    turns.push({ role: "assistant", content: reply });
+  } catch (err) { wait.remove(); add("error", `Error: ${err.message}`); turns.pop(); }
+  btn.disabled = false;
+}
+// The chat first asks which kind of client it is talking to; every answer is then framed for that profile.
+const KIND = { CL_01: "Orientado al crecimiento", CL_02: "Enfocado en la preservación patrimonial", CL_03: "Búsqueda de diversificación regional" };
+let client = null;
+const clientNote = () => { if (!client) return ""; const p = profile(client), c = SIM.clientes[client];
+  return `\n\nCLIENTE ACTUAL: ${client} (${p.profile_name}). Perfil: ${JSON.stringify(p)}. Recomendación para este cliente: ${Math.round(c.renta_variable * 100)} % en renta variable y el resto en liquidez en ${p.base_currency}. `
+    + "Responde SIEMPRE desde la situación de este cliente: su moneda, horizonte, caída máxima tolerada y restricción. Usa los otros clientes solo como contraste si lo piden."; };
+const chips = (labels, onPick) => { const el = document.createElement("div"); el.className = "chips"; el.id = "chips";
+  el.innerHTML = labels.map(([id, t]) => `<button data-id="${esc(id)}">${esc(t)}</button>`).join("");
+  el.onclick = e => { const b = e.target.closest("button"); if (b) onPick(b.dataset.id, b.textContent); }; $("#log").append(el); };
+const lock = on => { $("#q").disabled = $("#ask button").disabled = on; $("#q").placeholder = on ? "Primero elige tu tipo de cliente…" : "Escribe tu pregunta…"; };
+if (SIM) {
+  add("assistant", "Antes de empezar: ¿qué tipo de cliente eres?"); lock(true);
+  chips(Object.keys(SIM.clientes).map(id => [id, KIND[id] || profile(id).profile_name]), (id, label) => {
+    client = id; $("#chips").remove(); add("user", label); lock(false);
+    const p = profile(id), rv = Math.round(SIM.clientes[id].renta_variable * 100);
+    add("assistant", `Perfecto: te respondo como ${p.profile_name} (${p.base_currency}, ${p.horizon_months} meses, caída máxima ${p.max_drawdown_tolerance_pct} %). Nuestra recomendación para ti: ${rv} % en renta variable. Es una recomendación, no una orden: la decisión es tuya y de tu asesor. ¿Qué quieres saber?`);
+    chips([["", `¿Por qué ${rv} % y no más?`], ["", "Explícame la simulación de Monte Carlo en simple"], ["", "¿Qué me haría cambiar de decisión?"]], (_, q) => ask(q));
+  });
+}
+$("#ask").onsubmit = e => { e.preventDefault(); const q = $("#q").value.trim(); if (q) { $("#q").value = ""; ask(q); } };
 </script>
 </body>
 </html>

@@ -72,17 +72,35 @@ plots.setup(); plots.save(fig, "01_principal")
 
 ## Landing + chatbot
 
+En línea: **https://fozzy3.github.io/Credi-corp/** (GitHub Pages publica `web/` en cada push a `main`).
+
 ```bash
-export DEEPINFRA_API_KEY=...        # https://deepinfra.com/dash/api_keys
-make web                            # genera web/data.json y sirve http://localhost:8000
+make web          # regenera web/data.js y abre web/index.html (página estática, sin servidor)
 ```
 
-`web/index.html` muestra KPIs, precios base 100, riesgo/retorno, macro, eventos y perfiles.
-El botón "Pregúntale a los datos" habla con `web/server.py`, que agrega `data.json` como
-contexto y reenvía a DeepInfra (API compatible con OpenAI). La llave nunca llega al navegador.
-Cambiar de modelo: `DEEPINFRA_MODEL=<id de deepinfra.com/models> make web` (por defecto Llama 3.3 70B).
+Izquierda: KPIs, precios base 100, riesgo/retorno, macro, eventos y perfiles. Derecha: chat
+que llama a DeepInfra directo desde el navegador con `data.js` como contexto. La API key se
+pide la primera vez y queda en el `localStorage` de ese navegador, nunca en el archivo.
+Modelo: constante `MODEL` en `web/index.html` (Llama 3.3 70B).
 
 ## Reusar en el próximo hackathon
 
 Copiar `eventos/` con la ficha nueva, ajustar `playbook/03-dominio-*.md` al negocio, y
 listo. Todo lo demás es genérico.
+
+## Value Finders 2026 · de datos a decisión
+
+```bash
+make decision        # ≈10 s: limpia (SQL), calcula señales (SQL), decide (Python) y escribe todo lo de abajo
+uv run pytest        # 16 pruebas: limpieza sobre datos sucios de juguete + lógica de mandato y tamaño
+```
+
+| Paso | Archivo | Qué hace |
+|---|---|---|
+| 1. Limpieza | `sql/01_limpieza.sql` | 7 CSV crudos → tablas limpias + bitácora `dq` (15 problemas, cada uno con su regla y conteo) |
+| 2. Señales | `sql/02_senales.sql` | riesgo, fundamentales TTM y retorno anormal por evento, al cierre del último día |
+| 3. Decisión | `src/hack/decision.py` | puntaje de evidencia → 57.744 portafolios contra el mandato → tamaño por probabilidad de romper la caída máxima |
+| 4. Dashboard | `src/hack/dashboard.py` → `dashboard/index.html` | un archivo offline, pestaña por cliente, las 5 preguntas del jurado en orden |
+| 5. Pitch | `HALLAZGOS.md`, `deck/pitch.md`, `deck/qa.md`, `deck/img/*.png` | `make deck` |
+
+Los datos van en `data/dataset_start/` (gitignored). Los parámetros de juicio (umbral de alta volatilidad, confianza, topes) son constantes al inicio de `decision.py`.

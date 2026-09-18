@@ -1,6 +1,6 @@
-"""Aggregate the Value Finders files into web/data.json for the landing and the chatbot.
+"""Aggregate the Value Finders files into web/data.js for the landing and the chatbot.
 
-uv run python -m hack.web data/dataset_start web/data.json
+uv run python -m hack.web data/dataset_start web/data.js
 """
 
 import json
@@ -41,6 +41,43 @@ def stats(close: pd.Series) -> dict:
         "retorno_pct": round((close.iloc[-1] / close.iloc[0] - 1) * 100, 1),
         "vol_anual_pct": round(r.std() * np.sqrt(252) * 100, 1),
         "max_drawdown_pct": round((close / close.cummax() - 1).min() * 100, 1),
+    }
+
+
+def simulation(src: Path) -> dict:
+    """Engine output (hack.decision) the page needs: breach curve, daily returns to resample, and the comparison."""
+    from hack import decision as dec
+
+    out = dec.run(src)
+    regime = out["con"].sql("select distinct date, risk_regime from returns").df().set_index("date").risk_regime
+    clients = {}
+    for cid, x in out["decisions"].items():
+        mix, naive = x["mix_ret"].to_numpy(), x["naive_ret"].to_numpy()
+        stress = (regime.reindex(x["mix_ret"].index) == "Stress").to_numpy()
+        strict = np.maximum(x["p_base"], x["p_hist"])  # the engine sizes on the worse of its two risk histories
+        p_at = lambda s: float(strict[np.isclose(x["shares"], s)][0])
+        row = lambda p, r: {"p": round(p, 4), "estres": round(float(np.prod(1 + r[stress]) - 1), 4), "caida_12m": round(dec.max_drawdown(r), 4)}
+        clients[cid] = {
+            "renta_variable": x["share"],
+            "pesos": {a: round(float(w), 2) for a, w in x["weights"].items() if w > 0},
+            "curva": {"rv": x["shares"].tolist(), "p": strict.round(4).tolist()},
+            "sensibilidad": [[k, v] for k, v in x["sens"]],
+            "retornos_mix": mix.round(6).tolist(),
+            "retornos_partes_iguales": naive.round(6).tolist(),
+            "comparacion": {
+                "todo_invertido": row(x["p_naive"], naive),
+                # ponytail: "standard conservative model" = 30 % equity in the same basket; an assumption, stated on the page
+                "modelo_30": row(p_at(0.30), 0.30 * mix),
+                "nosotros": row(p_at(x["share"]), x["share"] * mix),
+            },
+        }
+        clients[cid]["portafolios"] = {"evaluados": x["n_grid"], "cumplen_mandato": x["n_ok"]}
+    con = out["con"]
+    return {
+        "trayectorias": 2000, "bloque": 10, "max_prob": dec.MAX_BREACH, "clientes": clients,
+        "senales": out["check"].round(3).to_dict("records"),
+        "calidad_datos": con.sql("select * from dq").df().to_dict("records"),
+        "eventos_impacto": con.sql("select * from event_signals").df().round(4).astype({"event_date": str}).to_dict("records"),
     }
 
 
@@ -98,14 +135,15 @@ def export(src: Path, out: Path) -> dict:
         "fundamentales": fundamentals,
         "eventos": rd("06_events.csv").to_dict("records"),
         "perfiles_cliente": rd("05_client_profiles.csv").to_dict("records"),
+        "simulacion": simulation(src),
     }
-    out.write_text(json.dumps(data, ensure_ascii=False, indent=1, default=float))
+    out.write_text("window.DATA = " + json.dumps(data, ensure_ascii=False, default=float) + ";\n")  # a script tag loads over file://, fetch does not
     return data
 
 
 if __name__ == "__main__":
     src = Path(sys.argv[1] if len(sys.argv) > 1 else "data/dataset_start")
-    out = Path(sys.argv[2] if len(sys.argv) > 2 else "web/data.json")
+    out = Path(sys.argv[2] if len(sys.argv) > 2 else "web/data.js")
     out.parent.mkdir(parents=True, exist_ok=True)
     d = export(src, out)
     print(f"{out}: {len(d['activos'])} activos, {d['periodo'][0]} → {d['periodo'][1]}")
