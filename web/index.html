@@ -20,7 +20,6 @@
 .medal .bronze{border-top-color:#b0703c}.medal .silver{border-top-color:#aeb6c2}.medal .gold{border-top-color:#d9a520}.medal .use{border-top-color:var(--accent)}
 .medal i{flex:0 0 28px;align-self:center;height:2px;background:var(--line);position:relative}
 .medal i:after{content:"";position:absolute;right:0;top:-4px;border:5px solid transparent;border-left-color:var(--line)}
-.dama{display:flex;flex-wrap:wrap;gap:8px}.dama span{font-size:12.5px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 12px}.dama b{color:var(--ink);margin-right:4px}
 @media(max-width:800px){.medal i{display:none}.medal{gap:8px}}
 .rec-badge{font:600 11px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--accent);padding:6px 10px;border-radius:999px;align-self:center;white-space:nowrap;flex:none}
 html,body{height:100%}
@@ -238,7 +237,7 @@ code{font-family:var(--mono);font-size:.9em}
 
     <section id="qdatos">
       <div class="eyebrow">Datos confiables</div>
-      <h2>Arquitectura Medallón + calidad DAMA</h2>
+      <h2>Arquitectura Medallón</h2>
       <div class="medal" role="img" aria-label="Arquitectura Medallón: CSV crudos, Bronze sin transformar, Silver limpio y relacionado, Gold modelo analítico, y consumo en dashboard, chat y reportes">
         <div class="m raw"><b>Raw</b><span>7 CSV originales</span></div><i></i>
         <div class="m bronze"><b>Bronze</b><span>sin transformar</span></div><i></i>
@@ -246,11 +245,7 @@ code{font-family:var(--mono);font-size:.9em}
         <div class="m gold"><b>Gold</b><span>señales · Monte Carlo · recomendación</span></div><i></i>
         <div class="m use"><b>Consumo</b><span>página · chat IA · Power BI</span></div>
       </div>
-      <div class="dama" aria-label="Dimensiones de calidad de datos DAMA aplicadas">
-        <span><b>Unicidad</b> 8 filas duplicadas</span><span><b>Validez</b> ids, fechas y números mal escritos</span><span><b>Exactitud</b> precio ×100, ingreso atípico</span>
-        <span><b>Completitud</b> caja, moneda y cierres nulos</span><span><b>Consistencia</b> dos fuentes de precios que no concilian</span><span><b>Oportunidad</b> corte 2026-08-14</span>
-      </div>
-      <p class="fine">Calidad medida con las 6 dimensiones de DAMA-DMBOK. Cada corrección es una regla SQL con su conteo y su prueba automática.</p>
+      <p class="fine">Cada corrección es una regla SQL con su conteo y su prueba automática.</p>
 
       <h3 style="margin-top:32px">Perfiles de cliente, a partir de los datos</h3>
       <p class="sub">Salen de la capa Gold (<code>value_funders_gold.dim_client</code>), no de supuestos: cada recomendación se calcula contra estos límites.</p>
@@ -816,7 +811,7 @@ const SYSTEM = "Eres el analista del equipo en el hackathon Value Finders de Cre
   + "si la pregunta va más allá de los datos, responde igual con lo más cercano que sí tienes (el dato relacionado, el razonamiento del método o criterio financiero general, "
   + "marcado como 'en general') y termina con qué dato lo confirmaría. Método: Monte Carlo con bootstrap por bloques de 10 días, 2.000 trayectorias, sin suponer retornos; "
   + "se elige la mayor inversión en acciones con probabilidad de romper la caída máxima del cliente <= 20 % en el peor de dos periodos de riesgo. "
-  + "'modelo_30' = portafolio modelo con 30 % en acciones (referencia). Datos: arquitectura Medallón (Raw, Bronze, Silver, Gold) y calidad con las dimensiones de DAMA. "
+  + "'modelo_30' = portafolio modelo con 30 % en acciones (referencia). Datos: arquitectura Medallón (Raw, Bronze, Silver, Gold). "
   + "Presenta las cifras como RECOMENDACIÓN del equipo, nunca como orden ni garantía; la decisión final es del cliente y su asesor. No des asesoría personalizada a personas reales.\n\nDATOS:\n" + (context || "{}");
 const store = { get: () => { try { return localStorage.getItem("deepinfra_key"); } catch { return null; } },
                 set: k => { try { localStorage.setItem("deepinfra_key", k); } catch {} } };
