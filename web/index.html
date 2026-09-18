@@ -224,11 +224,28 @@ td.n{font-size:13px}
       <p class="lede">Cuánto invertir, en qué y con qué riesgo. Con la evidencia a la vista.</p>
       <div class="grid3" style="margin-top:20px" id="rec-cards"></div>
       <nav class="qnav" aria-label="Las 5 preguntas del reto">
-        <a href="#q1">1 · Mercado</a><a href="#q2">2 · Señales</a><a href="#qdatos">Datos</a><a href="#q3">3 · Qué significa</a><a href="#q4">4 · Qué hacer</a><a href="#q5">5 · Riesgos</a><a href="#qia">IA</a>
+        <a href="#qdatos">Datos</a><a href="#q1">1 · Mercado</a><a href="#q2">2 · Señales</a><a href="#q3">3 · Qué significa</a><a href="#q4">4 · Qué hacer</a><a href="#q5">5 · Riesgos</a><a href="#qia">IA</a>
       </nav>
       <div class="marquee" role="note" aria-label="Tecnología usada: Python, DuckDB, pandas, NumPy, Monte Carlo, bootstrap por bloques, búsqueda exhaustiva, pytest, Chart.js, Llama 3.3 70B vía DeepInfra, Claude Code">
         <div class="track" aria-hidden="true"></div>
       </div>
+    </section>
+
+    <section id="qdatos">
+      <div class="eyebrow">Datos confiables</div>
+      <h2>Arquitectura Medallón + calidad DAMA</h2>
+      <div class="medal" role="img" aria-label="Arquitectura Medallón: CSV crudos, Bronze sin transformar, Silver limpio y relacionado, Gold modelo analítico, y consumo en dashboard, chat y reportes">
+        <div class="m raw"><b>Raw</b><span>7 CSV originales</span></div><i></i>
+        <div class="m bronze"><b>Bronze</b><span>sin transformar</span></div><i></i>
+        <div class="m silver"><b>Silver</b><span>limpio y relacionado · 15 reglas SQL</span></div><i></i>
+        <div class="m gold"><b>Gold</b><span>señales · Monte Carlo · recomendación</span></div><i></i>
+        <div class="m use"><b>Consumo</b><span>página · chat IA · Power BI</span></div>
+      </div>
+      <div class="dama" aria-label="Dimensiones de calidad de datos DAMA aplicadas">
+        <span><b>Unicidad</b> 8 filas duplicadas</span><span><b>Validez</b> ids, fechas y números mal escritos</span><span><b>Exactitud</b> precio ×100, ingreso atípico</span>
+        <span><b>Completitud</b> caja, moneda y cierres nulos</span><span><b>Consistencia</b> dos fuentes de precios que no concilian</span><span><b>Oportunidad</b> corte 2026-08-14</span>
+      </div>
+      <p class="fine">Calidad medida con las 6 dimensiones de DAMA-DMBOK. Cada corrección es una regla SQL con su conteo y su prueba automática.</p>
     </section>
 
     <section id="q1">
@@ -250,23 +267,6 @@ td.n{font-size:13px}
           <table id="t-events"></table></div>
       </div>
       <div class="callout" id="dq-call"></div>
-    </section>
-
-    <section id="qdatos">
-      <div class="eyebrow">Datos confiables</div>
-      <h2>Arquitectura Medallón + calidad DAMA</h2>
-      <div class="medal" role="img" aria-label="Arquitectura Medallón: CSV crudos, Bronze sin transformar, Silver limpio y relacionado, Gold modelo analítico, y consumo en dashboard, chat y reportes">
-        <div class="m raw"><b>Raw</b><span>7 CSV originales</span></div><i></i>
-        <div class="m bronze"><b>Bronze</b><span>sin transformar</span></div><i></i>
-        <div class="m silver"><b>Silver</b><span>limpio y relacionado · 15 reglas SQL</span></div><i></i>
-        <div class="m gold"><b>Gold</b><span>señales · Monte Carlo · recomendación</span></div><i></i>
-        <div class="m use"><b>Consumo</b><span>página · chat IA · Power BI</span></div>
-      </div>
-      <div class="dama" aria-label="Dimensiones de calidad de datos DAMA aplicadas">
-        <span><b>Unicidad</b> 8 filas duplicadas</span><span><b>Validez</b> ids, fechas y números mal escritos</span><span><b>Exactitud</b> precio ×100, ingreso atípico</span>
-        <span><b>Completitud</b> caja, moneda y cierres nulos</span><span><b>Consistencia</b> dos fuentes de precios que no concilian</span><span><b>Oportunidad</b> corte 2026-08-14</span>
-      </div>
-      <p class="fine">Calidad medida con las 6 dimensiones de DAMA-DMBOK. Cada corrección es una regla SQL con su conteo y su prueba automática.</p>
     </section>
 
     <section id="q3">
