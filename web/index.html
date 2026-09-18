@@ -184,6 +184,7 @@ td.n{font-size:13px}
 #p-pres > section:first-child .qnav a{background:transparent;color:#fff;border-color:rgba(255,255,255,.2)}
 #p-pres > section:first-child .qnav a:hover{border-color:var(--coral)}
 /* tech-stack strip */
+.corr td,.corr th{text-align:center}
 details.sql{margin-top:10px}
 details.sql summary{cursor:pointer;font:500 12px var(--mono);color:var(--muted)}
 details.sql pre{margin:8px 0 0;padding:16px 18px;border-radius:14px;background:var(--navy);color:#e9ebef;font:12.5px/1.6 var(--mono);overflow-x:auto}
@@ -228,7 +229,7 @@ code{font-family:var(--mono);font-size:.9em}
       <p class="lede">Cuánto invertir, en qué y con qué riesgo. Con la evidencia a la vista.</p>
       <div class="grid3" style="margin-top:20px" id="rec-cards"></div>
       <nav class="qnav" aria-label="Las 5 preguntas del reto">
-        <a href="#qdatos">Datos</a><a href="#q1">1 · Mercado</a><a href="#q2">2 · Señales</a><a href="#q3">3 · Qué significa</a><a href="#q4">4 · Qué hacer</a><a href="#q5">5 · Riesgos</a><a href="#qia">IA</a>
+        <a href="#qdatos">Datos</a><a href="#q1">1 · Mercado</a><a href="#q2">2 · Señales</a><a href="#q3">3 · Qué significa</a><a href="#q4">4 · Qué hacer</a><a href="#qcl03">Caso CL_03</a><a href="#q5">5 · Riesgos</a><a href="#qia">IA</a>
       </nav>
       <div class="marquee" role="note" aria-label="Tecnología usada: Python, DuckDB, pandas, NumPy, Monte Carlo, bootstrap por bloques, búsqueda exhaustiva, pytest, Chart.js, Llama 3.3 70B vía DeepInfra, Claude Code">
         <div class="track" aria-hidden="true"></div>
@@ -338,6 +339,32 @@ ORDER BY client_id;</code></pre></details>
       <div class="seg" role="group" aria-label="Cliente" id="rec-clients"></div>
       <div class="card scroll"><table id="t-rec"></table></div>
       <p class="fine" id="rec-note"></p>
+    </section>
+
+    <section id="qcl03">
+      <div class="eyebrow">Caso Diversificación Regional · CL_03</div>
+      <h2>Dos métodos, una misma respuesta: el score elige qué, Monte Carlo decide cuánto</h2>
+      <p class="sub">Una parte del equipo construyó una cartera modelo con un score multicriterio. Su siguiente paso era “matriz de correlaciones + simulación Monte Carlo + sensibilidad USD/PEN”. Lo corrimos en nuestro motor.</p>
+      <div class="grid2" style="margin-top:16px">
+        <div class="card"><h3>1 · Diversification Client Score</h3>
+          <p class="sub">Retorno 60d 25 % · baja volatilidad 20 % · drawdown controlado 20 % · margen EBITDA 15 % · bajo apalancamiento 10 % · riesgo de eventos 10 % (normalización min-max sobre los 8 activos válidos).</p>
+          <div class="chart" style="height:260px"><canvas id="c-score" role="img" aria-label="Ranking del Diversification Client Score: Aurora 84,4, Atlas 70,4, Andes 67,6, Lima 64,2, Norte 45,3, Pacifica 34,5, Cordillera 33,5, Sierra 29,8"></canvas></div></div>
+        <div class="card"><h3>2 · Cartera modelo resultante</h3>
+          <table id="t-team"></table>
+          <p class="fine">EE. UU. 55 % · Perú 30 % · Colombia 15 % · 4 sectores: cumple “al menos 3 países y 3 sectores”.</p></div>
+      </div>
+      <div class="grid3" style="margin-top:12px" id="team-stats"></div>
+      <div class="grid2" style="margin-top:12px">
+        <div class="card"><h3>3 · Matriz de correlaciones</h3>
+          <p class="sub">Retornos diarios de los últimos 12 meses. Cerca de 0 = se mueven por su lado: la diversificación es real.</p>
+          <table class="corr" id="t-corr"></table></div>
+        <div class="card"><h3>4 · Monte Carlo: cuánto de esta cartera soporta el mandato</h3>
+          <p class="sub">Probabilidad de caer más de 15 % en 24 meses, en PEN, según el porcentaje invertido.</p>
+          <div class="chart" style="height:240px"><canvas id="c-team" role="img" aria-describedby="team-cap"></canvas></div>
+          <p class="sub" id="team-cap"></p></div>
+      </div>
+      <div class="callout" id="team-call"></div>
+      <p class="fine">Score, pesos y cartera: presentación del equipo “Value Funders · Diversificación Regional v4”. Correlaciones, volatilidad, Monte Carlo (2.000 trayectorias, bootstrap por bloques, peor de dos periodos) y estrés: nuestro motor sobre los mismos datos.</p>
     </section>
 
     <section>
@@ -561,6 +588,38 @@ function renderPresentation() {
     + `<tr><td>Clientes</td><td class="n">3</td><td class="n">${D.perfiles_cliente.length}</td><td><span class="yes">✓ Coincide</span> (mismos límites y restricciones)</td></tr></tbody>`;
   $("#gold-bug").innerHTML = `<b>Hallazgo al validar:</b> la consulta “¿Qué está ocurriendo en el mercado?” devuelve 11 activos, pero existen 8. Los 3 ids mal escritos quedan como activos fantasma con un solo precio. `
     + `Corrección en Silver: <code>CONCAT('VF_A', LPAD(REGEXP_EXTRACT(asset_id, '(\\\\d+)$', 1), 2, '0'))</code> y cruzar contra <code>dim_asset</code>. Las cifras de los 8 activos reales coinciden con nuestro motor.`;
+
+  // CL_03: teammate's score + portfolio, validated with our Monte Carlo
+  const T = SIM.cartera_equipo_cl03, q3 = profile("CL_03");
+  const SCORE = [["Aurora Health", 84.4], ["Atlas Utilities", 70.4], ["Andes Consumer", 67.6], ["Lima Financial", 64.2],
+                 ["Norte Industrials", 45.3], ["Pacifica Digital", 34.5], ["Cordillera Energy", 33.5], ["Sierra Materials", 29.8]];   // deck slide 6
+  const ROLE = { VF_A05: "Único retorno 60d positivo", VF_A04: "Margen EBITDA 30,4 %, resultados sobre lo esperado", VF_A08: "Volatilidad contenida, caja neta", VF_A01: "Menor volatilidad del universo" };   // deck slide 7
+  const inTeam = new Set(Object.keys(T.pesos).map(a => ref[a].name));
+  $("#c-score").chart?.destroy();
+  $("#c-score").chart = new Chart($("#c-score"), { type: "bar", data: { labels: SCORE.map(s => s[0]), datasets: [{ data: SCORE.map(s => s[1]),
+      backgroundColor: SCORE.map(s => inTeam.has(s[0]) ? css("--coral") : css("--faint")), borderRadius: 6 }] },
+    options: { indexAxis: "y", maintainAspectRatio: false, animation: false, plugins: { legend: { display: false } }, scales: { x: { min: 0, max: 100 } } } });
+  $("#t-team").innerHTML = `<thead><tr><th>Activo</th><th class="n">Peso</th><th>País</th><th>Papel</th></tr></thead><tbody>`
+    + Object.entries(T.pesos).map(([a, w]) => `<tr><td>${esc(ref[a].name)}</td><td class="n">${P(w)}</td><td>${esc(ref[a].country)}</td><td class="sub">${ROLE[a]}</td></tr>`).join("") + "</tbody>";
+  const cut = 1 - T.vol_cartera / T.vol_promedio;
+  $("#team-stats").innerHTML = [
+    [`${f1(T.vol_cartera * 100)} %`, "volatilidad de la cartera", `vs. ${f1(T.vol_promedio * 100)} % promedio de sus activos: la diversificación quita ${Math.round(cut * 100)} % del riesgo`],
+    [`${P(T.p_todo_invertido)}`, "prob. de romper el mandato con todo invertido", `caer más de ${q3.max_drawdown_tolerance_pct} % en ${q3.horizon_months} meses`],
+    [`${P(T.renta_variable)}`, "máximo en acciones con prob. ≤ 20 %", `${P(T.renta_variable_cubierta)} si se cubre el USD/PEN`],
+  ].map(([v, l, s]) => `<div class="card stat"><span class="label">${l}</span><span class="big">${v}</span><span class="sub">${s}</span></div>`).join("");
+  const ids3 = Object.keys(T.pesos), short = a => ref[a].name.split(" ")[0];
+  $("#t-corr").innerHTML = `<thead><tr><th></th>${ids3.map(a => `<th class="n">${short(a)}</th>`).join("")}</tr></thead><tbody>`
+    + ids3.map(a => `<tr><th scope="row">${short(a)}</th>${ids3.map(b => { const v = T.correlaciones[a][b];
+      return `<td class="n" style="background:color-mix(in srgb,var(--coral) ${a === b ? 0 : Math.round(Math.abs(v) * 120)}%,transparent)">${a === b ? "—" : v.toLocaleString("es-CO", { minimumFractionDigits: 2 })}</td>`; }).join("")}</tr>`).join("") + "</tbody>";
+  lineChart($("#c-team"), { labels: T.curva.rv.map(v => `${Math.round(v * 100)} %`), datasets: [
+    { label: "Probabilidad de romper el mandato", data: T.curva.p, borderColor: css("--accent"), pointRadius: 0, borderWidth: 2.5 },
+    { label: "Límite aceptado", data: T.curva.rv.map(() => SIM.max_prob), borderColor: css("--muted"), borderDash: [5, 4], pointRadius: 0, borderWidth: 1.5 }] },
+    { scales: { y: { min: 0, max: 1, ticks: { callback: v => `${v * 100} %` } } } });
+  $("#team-cap").textContent = `Con ${P(T.renta_variable)} invertido: peor caída en 12 meses ${f1(-T.caida_12m.tamano * 100)} % (todo invertido: ${f1(-T.caida_12m.todo * 100)} %); estrés de feb-2026 ${f1(-T.estres.tamano * 100)} % (todo invertido: ${f1(-T.estres.todo * 100)} %).`;
+  const ours = SIM.clientes.CL_03;
+  $("#team-call").innerHTML = `<b>Convergen:</b> el score del equipo y nuestro motor, por caminos distintos, llegan a <b>${P(T.renta_variable)} en acciones</b> para ${esc(q3.profile_name)} (nuestro motor: ${P(ours.renta_variable)}). `
+    + `Propuesta combinada: la cartera del score, dimensionada por Monte Carlo, y ${P(1 - T.renta_variable)} en liquidez en PEN. `
+    + `<b>Lo que corregimos:</b> el “drawdown actual −10,8 %” mide la caída de hoy; el mandato se mide en ${q3.horizon_months} meses, y ahí la probabilidad de superar ${q3.max_drawdown_tolerance_pct} % con todo invertido es ${P(T.p_todo_invertido)}.`;
 
   // 2 · signals
   $("#t-signals").innerHTML = `<thead><tr><th>Señal → lo que intenta anticipar</th><th class="n">Correlación</th><th>¿Sirve?</th></tr></thead><tbody>`

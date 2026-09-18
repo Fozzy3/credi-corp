@@ -44,6 +44,40 @@ def stats(close: pd.Series) -> dict:
     }
 
 
+# Teammate's CL_03 model portfolio (deck Value_Funders_Diversificacion_Regional_v4, slide 7)
+TEAM_CL03 = {"VF_A05": 0.35, "VF_A04": 0.30, "VF_A08": 0.20, "VF_A01": 0.15}
+
+
+def team_portfolio(con, dec) -> dict:
+    """The validation the teammate's deck asks for next: correlations, Monte Carlo sizing and USD/PEN sensitivity."""
+    w = pd.Series(TEAM_CL03)
+    ret = con.sql("select date, asset_id, ret from returns").df().pivot(index="date", columns="asset_id", values="ret").sort_index().fillna(0).iloc[1:]
+    mac = con.sql("select distinct date, fx_pen, risk_regime from returns").df().set_index("date").sort_index()
+    pen = mac.fx_pen.reindex(ret.index).fillna(0)
+    hist = con.sql(f"select date, asset_id, close from prices_hist where date < '{dec.HIST_END}'").df()
+    hist = hist.pivot(index="date", columns="asset_id", values="close").sort_index().pct_change().iloc[1:][ret.columns]
+    wv = w.reindex(ret.columns).fillna(0).to_numpy()
+    usd, local, long = ret.to_numpy() @ wv, ((1 + ret).mul(1 + pen, axis=0) - 1).to_numpy() @ wv, hist.to_numpy() @ wv
+    tol, months, shares = 0.15, 24, np.round(np.arange(0, 1.0001, 0.05), 2)
+    curve = lambda r, fx: np.maximum(dec.breach_prob(r, tol, months, shares), dec.breach_prob(long, tol, months, shares, fx=fx))
+    p, p_hedged = curve(local, pen.to_numpy()), curve(usd, None)
+    share = float(shares[p <= dec.MAX_BREACH].max())
+    stress = (mac.risk_regime.reindex(ret.index) == "Stress").to_numpy()
+    episode = lambda r: round(float(np.prod(1 + r[stress]) - 1), 4)
+    return {
+        "pesos": TEAM_CL03,
+        "correlaciones": ret[w.index].corr().round(2).to_dict(),
+        "vol_cartera": round(float(usd.std() * np.sqrt(252)), 3),
+        "vol_promedio": round(float((ret[w.index].std() * np.sqrt(252) * w).sum()), 3),
+        "p_todo_invertido": round(float(p[-1]), 3),
+        "renta_variable": share,
+        "renta_variable_cubierta": float(shares[p_hedged <= dec.MAX_BREACH].max()),
+        "curva": {"rv": shares.tolist(), "p": p.round(3).tolist()},
+        "caida_12m": {"todo": round(dec.max_drawdown(local), 4), "tamano": round(dec.max_drawdown(share * local), 4)},
+        "estres": {"todo": episode(local), "tamano": episode(share * local)},
+    }
+
+
 def simulation(src: Path) -> dict:
     """Engine output (hack.decision) the page needs: breach curve, daily returns to resample, and the comparison."""
     from hack import decision as dec
@@ -87,6 +121,7 @@ def simulation(src: Path) -> dict:
         select 'Mercado' fuente, count(*) n from prices union all select 'Macro', count(*) from macro
         union all select 'Fundamentales', count(*) from fundamentals union all select 'Eventos', count(*) from events""").df()
     return {
+        "cartera_equipo_cl03": team_portfolio(con, dec),
         "mercado": sorted(market, key=lambda m: -m["ret_60d"]),
         "cobertura": dict(zip(coverage.fuente, coverage.n.astype(int))),
         "trayectorias": 2000, "bloque": 10, "max_prob": dec.MAX_BREACH, "clientes": clients,
