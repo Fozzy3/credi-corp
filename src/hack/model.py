@@ -17,7 +17,7 @@ class Result(NamedTuple):
     model: object
     scores: np.ndarray  # one per fold
     importance: pd.Series  # feature -> split importance, descending
-    oof: np.ndarray  # out-of-fold prediction per row (NaN where never held out); feed this to lift()
+    oof: pd.Series  # out-of-fold prediction aligned to df.index (NaN where never held out); feed this to lift()
 
 
 def prepare(df: pd.DataFrame) -> pd.DataFrame:
@@ -42,10 +42,9 @@ def baseline(df: pd.DataFrame, target: str, drop: tuple[str, ...] = (), task: st
     time_col: sort by it and use forward-chained folds, so the score is honest for prediction problems.
     drop: anything that leaks the target (ids, post-outcome columns, the target's own aggregates).
     """
-    df = df.sort_values(time_col) if time_col else df.reset_index(drop=True)
-    X = prepare(df.drop(columns=[target, *drop, *([time_col] if time_col else [])]))
-    y = df[target].reset_index(drop=True)
-    X = X.reset_index(drop=True)
+    order = df.sort_values(time_col).index if time_col else df.index
+    X = prepare(df.loc[order].drop(columns=[target, *drop, *([time_col] if time_col else [])])).reset_index(drop=True)
+    y = df.loc[order, target].reset_index(drop=True)
     task = task or ("clf" if y.nunique() <= 20 and not pd.api.types.is_float_dtype(y) else "reg")
     defaults = dict(n_estimators=300, learning_rate=0.05, num_leaves=31, verbose=-1, random_state=0)
     binary = task == "clf" and y.nunique() == 2
@@ -58,7 +57,7 @@ def baseline(df: pd.DataFrame, target: str, drop: tuple[str, ...] = (), task: st
         splits = TimeSeriesSplit(cv) if time_col else KFold(cv, shuffle=True, random_state=0)
         metric = "rmse"
 
-    oof = np.full(len(y), np.nan)
+    oof_sorted = np.full(len(y), np.nan)
     scores = []
     for tr, te in splits.split(X, y):
         m = clone(model).fit(X.iloc[tr], y.iloc[tr])
@@ -71,8 +70,9 @@ def baseline(df: pd.DataFrame, target: str, drop: tuple[str, ...] = (), task: st
         else:
             pred = m.predict(X.iloc[te])
             scores.append(root_mean_squared_error(y.iloc[te], pred))
-        oof[te] = pred
+        oof_sorted[te] = pred
     model.fit(X, y)
+    oof = pd.Series(oof_sorted, index=order).reindex(df.index)  # back to the caller's row order
     importance = pd.Series(model.feature_importances_, index=X.columns).sort_values(ascending=False)
     scores = np.array(scores)
     print(f"{task} | {metric}: {scores.mean():.3f} +/- {scores.std():.3f} | folds: {np.round(scores, 3)}")

@@ -51,5 +51,7 @@ def test_baseline_and_lift():
 def test_baseline_time_split_regression():
     df = pd.DataFrame({"t": pd.date_range("2024-01-01", periods=200), "x": np.arange(200.0)})
     df["y"] = df["x"] * 2 + 1
+    df = df.sample(frac=1, random_state=0)  # shuffled input: oof must still line up with df.index
     r = model.baseline(df, "y", time_col="t", cv=3)
-    assert r.scores.shape == (3,) and np.isnan(r.oof).sum() > 0  # first block never held out
+    assert r.scores.shape == (3,) and r.oof.isna().sum() > 0  # first block never held out
+    assert r.oof.index.equals(df.index) and r.oof.corr(df["y"]) > 0.9
