@@ -1,0 +1,35 @@
+[project]
+name = "hack"
+version = "0.1.0"
+description = "Entorno listo para hackathons de datos: Python + SQL, EDA en minutos, baseline en media hora, pitch en una hora"
+requires-python = ">=3.12"
+dependencies = [
+  "pandas>=2.2",
+  "polars>=1.0",
+  "duckdb>=1.1",
+  "pyarrow>=17",
+  "openpyxl>=3.1",
+  "scikit-learn>=1.5",
+  "lightgbm>=4.5",
+  "shap>=0.46",
+  "statsmodels>=0.14",
+  "matplotlib>=3.9",
+  "seaborn>=0.13",
+  "plotly>=5.24",
+  "jupyterlab>=4.2",
+  "ipykernel>=6.29",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/hack"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
