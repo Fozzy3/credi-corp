@@ -4,7 +4,7 @@
 
 > **Status:** finished in 2026. Kept as an archive; not maintained.
 
-Live site: **https://fozzy3.github.io/Credi-corp/** (presentation, Monte Carlo simulator and chat) and **https://fozzy3.github.io/Credi-corp/dashboard/** (decision dashboard).
+Live site: **https://fozzy3.github.io/credi-corp/** (presentation, Monte Carlo simulator and chat) and **https://fozzy3.github.io/credi-corp/dashboard/** (decision dashboard).
 
 <p align="center"><img src="docs/assets/screenshot-web.jpg" width="85%" alt="The Value Finders proposal page with three client recommendations and the chat panel"></p>
 
