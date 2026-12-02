@@ -1,49 +1,75 @@
-# data-hackathon
+<p align="center"><img src="docs/assets/banner.svg" width="100%" alt="Data Hackathon: Python + SQL kit, first used at Credicorp Value Finders"></p>
 
-Entorno listo para **hackathons de datos** (Python + SQL): EDA en minutos, baseline
-defendible en media hora, pitch en una hora. Hecho para retos de 6 horas con datos de
-negocio reales, panel de líderes y un "giro en el camino".
+**data-hackathon** is a ready-made environment for **data hackathons** (Python + SQL): EDA in minutes, a defensible baseline in half an hour, a pitch in an hour. It was built for 6-hour challenges with real business data, a leaderboard and a "twist along the way". Its first use was **Value Finders**, the Data Hackathon of Credicorp Capital (Bogotá, 18 September 2026), and the repo also holds what was built that day: a data-to-decision pipeline, a decision dashboard and a website with a chatbot. The event sheet, a reading between the lines and checklists are in [`eventos/`](eventos/2026-09-18-credicorp-value-finders.md).
 
-Primer uso: **Value Finders**, el Data Hackathon de Credicorp Capital (Bogotá, 18 sep 2026).
-Ficha del evento, lectura entre líneas y checklists en [`eventos/`](eventos/2026-09-18-credicorp-value-finders.md).
+> **Status:** finished in 2026. Kept as an archive; not maintained.
 
-## Arranque (2 minutos)
+Live site: **https://fozzy3.github.io/Credi-corp/** (presentation, Monte Carlo simulator and chat) and **https://fozzy3.github.io/Credi-corp/dashboard/** (decision dashboard).
+
+<p align="center"><img src="docs/assets/screenshot-web.jpg" width="85%" alt="The Value Finders proposal page with three client recommendations and the chat panel"></p>
+
+## What it does
+
+- A method for a 6-hour challenge (`playbook/`): schedule, intake, EDA, Credicorp domain, finding to value, pitch, twists and teamwork.
+- A small Python toolbox (`src/hack/`): load any file into pandas or DuckDB, profile it, clean Colombian amounts and dates, fit an honest LightGBM baseline with lift, and plot in one style for the deck.
+- Six Claude Code agents (`.claude/agents/`) that read the playbook before acting.
+- For Value Finders 2026: cleaning and signals in SQL, a decision step that checks portfolios against each client's mandate, an offline decision dashboard and a Marp pitch.
+- A static website with KPIs, prices, risk/return, macro, events and client profiles, plus a chat that calls DeepInfra from the browser with the data as context.
+
+```mermaid
+flowchart LR
+  R[7 raw CSV files] --> C[sql/01_limpieza.sql]
+  C --> S[sql/02_senales.sql]
+  S --> D[src/hack/decision.py]
+  D --> B[dashboard/index.html]
+  D --> P[HALLAZGOS.md, deck/]
+```
+
+## Stack
+
+Python 3.12 · uv · DuckDB · SQL · pandas · Polars · scikit-learn · LightGBM · SHAP · statsmodels · Matplotlib · Plotly · Marp · HTML/JS · DeepInfra (Llama 3.3 70B) · GitHub Pages
+
+## Run it
+
+Untested since 2026.
+
+### Start (2 minutes)
 
 ```bash
-git clone <este-repo> && cd data-hackathon
-uv sync              # crea .venv con Python 3.12 y todo lo necesario (uv descarga Python si falta)
-uv run pytest        # 6 tests verdes = toolbox lista
-make lab             # JupyterLab; o abrir notebooks/00_plantilla.py en VS Code como notebook
+git clone <this-repo> && cd data-hackathon
+uv sync              # creates .venv with Python 3.12 and everything needed (uv downloads Python if missing)
+uv run pytest        # tests green = toolbox ready
+make lab             # JupyterLab; or open notebooks/00_plantilla.py in VS Code as a notebook
 ```
 
-Sin `uv`: `pip install uv`. Windows, Mac y Linux funcionan igual.
+Without `uv`: `pip install uv`. Windows, Mac and Linux work the same.
 
-## Qué hay
+### Value Finders 2026: from data to decision
 
-```
-playbook/      el método: cronograma 6 h, intake, EDA, dominio Credicorp, hallazgo→valor, pitch, giros, equipo
-.claude/agents/  seis agentes de Claude Code: explorador, analista-sql, cazador-de-valor, modelador, narrador, jurado
-src/hack/      load (cualquier archivo → pandas/DuckDB), profile (perfil + llaves), clean (montos COP, fechas dd/mm, columnas),
-               model (baseline LightGBM + validación honesta + lift), plots (un estilo para el deck)
-sql/recetas.md Pareto, series, cohortes, RFM, churn, pivots, ASOF join, validación de joins, montos colombianos
-notebooks/     plantilla con las celdas en el orden del cronograma
-deck/pitch.md  Marp, 7 láminas con guion; `make deck` → PDF
-HALLAZGOS.md   el documento vivo del equipo: reto en una frase, inventario, hipótesis, hallazgos con evidencia y valor
-eventos/       ficha por hackathon
-data/          raw/ y processed/, gitignored
+```bash
+make decision        # ≈10 s: cleans (SQL), computes signals (SQL), decides (Python) and writes everything below
+uv run pytest        # tests: cleaning on dirty toy data + mandate and sizing logic
 ```
 
-## El método en cinco líneas
+| Step | File | What it does |
+|---|---|---|
+| 1. Cleaning | `sql/01_limpieza.sql` | 7 raw CSV → clean tables + `dq` log (15 problems, each with its rule and count) |
+| 2. Signals | `sql/02_senales.sql` | risk, TTM fundamentals and abnormal return per event, at the close of the last day |
+| 3. Decision | `src/hack/decision.py` | evidence score → 57,744 portfolios checked against the mandate → size by probability of breaking the maximum drawdown |
+| 4. Dashboard | `src/hack/dashboard.py` → `dashboard/index.html` | one offline file, a tab per client, the jury's 5 questions in order |
+| 5. Pitch | `HALLAZGOS.md`, `deck/pitch.md`, `deck/qa.md`, `deck/img/*.png` | `make deck` |
 
-1. **Intake (30 min):** el reto en una frase, diez preguntas al organizador, roles, inventario de tablas.
-2. **EDA (60 min):** grano, llaves, joins validados, fuga identificada, cinco preguntas base con números.
-3. **Elegir una hipótesis (30 min):** matriz valor × factibilidad × evidencia. Una sola.
-4. **Construir (2 h):** análisis o baseline honesto, cuantificación en COP con supuestos y tres escenarios.
-5. **Pitch (90 min):** 7 láminas, un número repetido tres veces, decisión con dueño, dos ensayos, ataque del `jurado`.
+The data goes in `data/dataset_start/` (gitignored). The judgement parameters (high-volatility threshold, confidence, caps) are constants at the top of `decision.py`.
 
-Detalle en [`playbook/00-cronograma-6h.md`](playbook/00-cronograma-6h.md).
+### Landing page and chatbot
 
-## Con Claude Code
+```bash
+make web          # regenerates web/data.js and opens web/index.html (static page, no server)
+```
+
+Left: KPIs, prices rebased to 100, risk/return, macro, events and profiles. Right: a chat that calls DeepInfra directly from the browser with `data.js` as context. The API key is asked for the first time and stays in that browser's `localStorage`, never in the file. Model: the `MODEL` constant in `web/index.html` (Llama 3.3 70B).
+
+### With Claude Code
 
 ```
 claude
@@ -54,64 +80,69 @@ claude
 > usa el agente jurado sobre deck/pitch.md
 ```
 
-`CLAUDE.md` tiene las reglas del repo; los agentes leen el playbook antes de actuar.
+`CLAUDE.md` has the repo rules; the agents read the playbook before acting.
 
-## Helpers
+### Helpers
 
 ```python
 from hack import load, profile, clean, model, plots
 
-con = load.duck("data/raw")                  # cada archivo = una vista SQL
-df = load.read("data/raw/clientes.csv")      # csv/xlsx/parquet/json; latin-1 y ';' resueltos
-profile.report(df, "clientes")               # dtypes, nulos, cardinalidad, rangos, llaves candidatas
+con = load.duck("data/raw")                  # each file = one SQL view
+df = load.read("data/raw/clientes.csv")      # csv/xlsx/parquet/json; latin-1 and ';' handled
+profile.report(df, "clientes")               # dtypes, nulls, cardinality, ranges, candidate keys
 df = clean.dates(clean.columns(df)); df["saldo"] = clean.money(df["saldo"])
-r = model.baseline(df, "churn", drop=("id",), time_col="fecha")   # AUC/F1/RMSE por fold + oof
-model.lift(df["churn"], r.oof)               # "revisando el 20 % capturamos el X %"
+r = model.baseline(df, "churn", drop=("id",), time_col="fecha")   # AUC/F1/RMSE per fold + oof
+model.lift(df["churn"], r.oof)               # "reviewing 20 % we capture X %"
 plots.setup(); plots.save(fig, "01_principal")
 ```
 
-## Landing + chatbot
+## The method in five lines
 
-En línea: **https://fozzy3.github.io/Credi-corp/** (GitHub Pages publica `web/` en cada push a `main`).
+1. **Intake (30 min):** the challenge in one sentence, ten questions for the organiser, roles, table inventory.
+2. **EDA (60 min):** grain, keys, validated joins, leakage identified, five base questions with numbers.
+3. **Pick one hypothesis (30 min):** value × feasibility × evidence matrix. Only one.
+4. **Build (2 h):** analysis or honest baseline, quantified in COP with assumptions and three scenarios.
+5. **Pitch (90 min):** 7 slides, one number repeated three times, a decision with an owner, two rehearsals, an attack by the `jurado` agent.
 
-```bash
-make web          # regenera web/data.js y abre web/index.html (página estática, sin servidor)
+Details in [`playbook/00-cronograma-6h.md`](playbook/00-cronograma-6h.md).
+
+## Deployment (GitHub Pages)
+
+GitHub Pages serves the `main` branch root:
+
+| Published path | What it is | How it is regenerated |
+|---|---|---|
+| `/` | Redirects to `web/` | — |
+| `/web/` | Presentation, Monte Carlo simulator and chat | `make web` |
+| `/dashboard/` | Decision dashboard, one tab per client | `make decision` |
+
+`.github/workflows/pages.yml` (deploy through GitHub Actions) is still in the repo from an earlier setup. The DeepInfra key is not in the repo: it is pasted in the browser the first time the chat is used.
+
+## Reuse in the next hackathon
+
+Copy `eventos/` with the new sheet, adapt `playbook/03-dominio-*.md` to the business, and that's it. Everything else is generic.
+
+## Structure
+
+```
+playbook/        the method: 6 h schedule, intake, EDA, Credicorp domain, finding→value, pitch, twists, team
+.claude/agents/  six Claude Code agents: explorador, analista-sql, cazador-de-valor, modelador, narrador, jurado
+src/hack/        load, profile, clean, model, plots, plus decision, dashboard and web for Value Finders
+sql/             01_limpieza.sql, 02_senales.sql and recetas.md (Pareto, series, cohorts, RFM, churn, pivots,
+                 ASOF join, join validation, Colombian amounts)
+notebooks/       template with cells in schedule order, and a robustness notebook
+deck/            Marp pitch with script, Q&A and images; `make deck` → PDF
+HALLAZGOS.md     the team's living document: challenge in one sentence, inventory, hypotheses, findings with
+                 evidence and value
+eventos/         one sheet per hackathon
+web/             static site and data.js (GitHub Pages)
+dashboard/       decision dashboard (GitHub Pages)
+tests/           toolbox, decision logic and web data
+data/            raw/ and processed/, gitignored
 ```
 
-Izquierda: KPIs, precios base 100, riesgo/retorno, macro, eventos y perfiles. Derecha: chat
-que llama a DeepInfra directo desde el navegador con `data.js` como contexto. La API key se
-pide la primera vez y queda en el `localStorage` de ese navegador, nunca en el archivo.
-Modelo: constante `MODEL` en `web/index.html` (Llama 3.3 70B).
+Images from the pitch: [architecture](deck/img/arquitectura.png), [dashboard](deck/img/dashboard.png), [prices](deck/img/precios.png), [frontier](deck/img/frontera.png), [divergence](deck/img/divergencia.png).
 
-## Reusar en el próximo hackathon
+## Credits
 
-Copiar `eventos/` con la ficha nueva, ajustar `playbook/03-dominio-*.md` al negocio, y
-listo. Todo lo demás es genérico.
-
-## Value Finders 2026 · de datos a decisión
-
-```bash
-make decision        # ≈10 s: limpia (SQL), calcula señales (SQL), decide (Python) y escribe todo lo de abajo
-uv run pytest        # 16 pruebas: limpieza sobre datos sucios de juguete + lógica de mandato y tamaño
-```
-
-| Paso | Archivo | Qué hace |
-|---|---|---|
-| 1. Limpieza | `sql/01_limpieza.sql` | 7 CSV crudos → tablas limpias + bitácora `dq` (15 problemas, cada uno con su regla y conteo) |
-| 2. Señales | `sql/02_senales.sql` | riesgo, fundamentales TTM y retorno anormal por evento, al cierre del último día |
-| 3. Decisión | `src/hack/decision.py` | puntaje de evidencia → 57.744 portafolios contra el mandato → tamaño por probabilidad de romper la caída máxima |
-| 4. Dashboard | `src/hack/dashboard.py` → `dashboard/index.html` | un archivo offline, pestaña por cliente, las 5 preguntas del jurado en orden |
-| 5. Pitch | `HALLAZGOS.md`, `deck/pitch.md`, `deck/qa.md`, `deck/img/*.png` | `make deck` |
-
-Los datos van en `data/dataset_start/` (gitignored). Los parámetros de juicio (umbral de alta volatilidad, confianza, topes) son constantes al inicio de `decision.py`.
-
-## Despliegue (GitHub Pages)
-
-Cada `git push` a `main` que toque `web/` o `dashboard/` publica el sitio con `.github/workflows/pages.yml`:
-
-| Ruta publicada | Qué es | Cómo se regenera |
-|---|---|---|
-| `/` | Presentación, simulador Monte Carlo y chat (`web/`) | `make web` |
-| `/dashboard/` | Decision dashboard, una pestaña por cliente | `make decision` |
-
-Una sola vez en GitHub: *Settings → Pages → Source: GitHub Actions*. La clave de DeepInfra no va en el repo: se pega en el navegador la primera vez que se usa el chat.
+Carlos Mora ([@Fozzy3](https://github.com/Fozzy3)).
